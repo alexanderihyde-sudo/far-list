@@ -6,6 +6,12 @@
 <title>The Far List — Washington overnights</title>
 <meta name="description" content="Nineteen Washington backpacking overnights within ~4 hours, ranked for clean air against live AirNow data, with a live smoke/AQI map layer. Aug 16–18.">
 <meta name="theme-color" content="#0a0d0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Far List">
 <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="preconnect" href="https://elevation-tiles-prod.s3.amazonaws.com" crossorigin>
@@ -1427,6 +1433,8 @@ function boot(){
       b.textContent=o.aqi.v;b.style.color=aqiColor(o.aqi.v);});
   }));
 }
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
+  addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 if(document.readyState!=='loading')setTimeout(boot,0);else window.addEventListener('DOMContentLoaded',()=>setTimeout(boot,0));
 </script>
 </body>
