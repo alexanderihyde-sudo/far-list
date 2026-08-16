@@ -477,9 +477,10 @@
   #tabbar,.appscreen{display:none}
   @media (max-width:920px){
     #tabbar{display:flex;position:fixed;z-index:30;left:0;right:0;bottom:0;
-      height:calc(58px + env(safe-area-inset-bottom));padding:0 6px env(safe-area-inset-bottom);
-      background:rgba(10,14,12,.88);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
-      border-top:1px solid var(--line2)}
+      height:calc(54px + env(safe-area-inset-bottom));padding:0 6px env(safe-area-inset-bottom);
+      background:rgba(12,16,14,.78);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+      border-top:1px solid var(--line2);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
     #tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
       gap:3px;background:none;border:none;font:inherit;color:var(--faint);cursor:pointer;
       transition:color .2s;padding:6px 0 8px;-webkit-tap-highlight-color:transparent}
@@ -489,7 +490,7 @@
     #tabbar button.on{color:var(--clear)}
     #tabbar button:active{transform:scale(.94)}
     /* screens */
-    .appscreen{position:fixed;z-index:25;inset:0 0 calc(58px + env(safe-area-inset-bottom)) 0;
+    .appscreen{position:fixed;z-index:25;inset:0 0 calc(54px + env(safe-area-inset-bottom)) 0;
       overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--void);
       padding:calc(14px + env(safe-area-inset-top)) 14px 24px}
     body[data-tab="search"] #screen-search,body[data-tab="list"] #screen-list,
@@ -499,9 +500,9 @@
     body:not([data-tab="map"]) #flypill,body:not([data-tab="map"]) #flyhud,
     body:not([data-tab="map"]) #maploader{display:none!important}
     /* map-tab offsets clear the bar */
-    #deck{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
-    #flypill{bottom:calc(272px + env(safe-area-inset-bottom))}
-    #flyhud{bottom:calc(320px + env(safe-area-inset-bottom))}
+    #deck{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+    #flypill{bottom:calc(262px + env(safe-area-inset-bottom))}
+    #flyhud{bottom:calc(308px + env(safe-area-inset-bottom))}
     /* list screen hosts the panel */
     body[data-tab="list"] #panel{display:flex!important;position:static;width:100%;
       max-height:none;margin:0;border:none;border-radius:0;box-shadow:none;background:transparent;
@@ -572,8 +573,9 @@
       background:linear-gradient(90deg,var(--g-good),var(--g-mod),var(--g-usg),var(--g-unh),var(--g-vun),var(--g-haz))}
     .pro-scale{display:flex;justify-content:space-between;font-size:9px;color:var(--faint);margin-top:5px}
     .pro-note{display:block;font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}
-    /* sheet must clear the tab bar */
-    #sheet .sbody{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+    /* the sheet is a modal: it covers the tab bar, native-style */
+    #sheet{z-index:40}
+    #sheet .sbody{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition-duration:.01ms!important}
