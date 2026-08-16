@@ -94,6 +94,11 @@
   #flypill .fmeta{font-size:10.5px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
   #flypill .fdot{width:7px;height:7px;border-radius:50%;background:var(--clear);
     box-shadow:0 0 9px var(--clear);animation:ember 2.4s ease-in-out infinite;flex:none}
+  #flypill .fdive{height:26px;padding:0 12px;border-radius:999px;border:1px solid rgba(126,224,164,.45);
+    background:rgba(126,224,164,.12);color:var(--clear);font:inherit;font-size:10.5px;font-weight:600;
+    letter-spacing:.06em;cursor:pointer;flex:none;transition:background .2s,transform .12s}
+  #flypill .fdive:hover{background:rgba(126,224,164,.22)}
+  #flypill .fdive:active{transform:scale(.94)}
   #flypill .fx{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);
     background:transparent;color:var(--ink2);font:inherit;font-size:12px;cursor:pointer;flex:none;
     transition:background .2s,transform .12s}
@@ -479,7 +484,7 @@
 <div id="sheet"><div class="backdrop"></div><div class="sbody"><div class="handle"><span class="bar"></span></div><div id="sheetContent"></div></div></div>
 
 <!-- 3D flyover info pill + surround HUD -->
-<div id="flypill" role="status"><span class="fdot"></span><b></b><span class="fmeta tnum"></span><button class="fx" aria-label="Exit 3D view">✕</button></div>
+<div id="flypill" role="status"><span class="fdot"></span><b></b><span class="fmeta tnum"></span><button class="fdive" title="Dive to the trail's end">◎ lake</button><button class="fx" aria-label="Exit 3D view">✕</button></div>
 <div id="flyhud" aria-hidden="true">
   <div class="fmod" id="fm-air"><label>Air · live</label><div class="fv tnum"></div><div class="fs"></div></div>
   <div class="fmod" id="fm-wx"><label>Weather · Sun 16</label><div class="fv tnum">—</div><div class="fs"></div></div>
@@ -974,9 +979,29 @@ function boot(){
       filter:['==',['get','id'],''],layout:{'line-cap':'round','line-join':'round'},
       paint:{'line-color':'#a8f0c6',
         'line-width':['interpolate',['linear'],['zoom'],10,2.6,14.5,5.5]}});
-    /* trail + lake clicks — pure geography, immune to 3D-terrain picking quirks.
-       e.lngLat unprojects THROUGH the terrain, so we measure real distance to the route. */
-    map.on('click',e=>{
+    fitAllReady=true;
+  });
+
+  /* dive to the route's end — used by the pill button and water clicks */
+  function diveToEnd(){
+    const rec=ROUTES[FLY.id];if(!FLY.active||!rec)return;
+    const end=rec.pts[rec.pts.length-1];
+    FLY.orbiting=false;
+    map.easeTo({center:[end[0],end[1]],zoom:16.2,pitch:67,duration:reduced?0:1400,essential:true});
+    FLY.swept=30;FLY.orbiting=!reduced;
+    setTimeout(()=>{if(FLY.active)orbitStep();},reduced?100:1500);
+    const o=OPTIONS.find(x=>x.id===FLY.id);
+    const tip=document.getElementById('maptip');
+    tip.innerHTML=`<b>${o&&o.name.split('—')[1]?o.name.split('—')[1].trim():"Trail's end"}</b>`+
+      `<br>camp height ${FT(end[2])} ft`+
+      `<br><span style="color:var(--faint)">orbiting the shoreline — drag to take over</span>`;
+    tip.style.left='50%';tip.style.top='84px';tip.style.opacity=1;
+    clearTimeout(tip._t);tip._t=setTimeout(()=>{tip.style.opacity=0;},3500);}
+
+  /* trail + lake clicks — pure geography, immune to 3D-terrain picking quirks.
+     e.lngLat unprojects THROUGH the terrain, so we measure real distance to the route.
+     Registered at map level: needs no style. */
+  map.on('click',e=>{
       if(!FLY.active)return;
       const o=OPTIONS.find(x=>x.id===FLY.id),rec=ROUTES[FLY.id];
       if(!o||!rec)return;
@@ -993,11 +1018,7 @@ function boot(){
       const wantLake=endKm<=1.6||bi/(P.length-1)>=0.5;
       let mode;
       if(wantLake){
-        if(FLY.lakeArmed||map.getZoom()>=13.6){mode='dive';
-          map.easeTo({center:[end[0],end[1]],zoom:16.2,pitch:67,
-            duration:reduced?0:1400,essential:true});
-          FLY.swept=30;FLY.orbiting=!reduced;   /* slow half-arc around the water */
-          setTimeout(()=>{if(FLY.active)orbitStep();},reduced?100:1500);
+        if(FLY.lakeArmed||map.getZoom()>=13.6){mode='dive';diveToEnd();
         }else{mode='lake';FLY.lakeArmed=true;
           map.easeTo({center:[end[0],end[1]],zoom:Math.min(map.getZoom()+1.8,15.2),
             duration:reduced?0:950,essential:true});}
@@ -1019,9 +1040,8 @@ function boot(){
       tip.style.top=Math.min(innerHeight-96,e.point.y+16)+'px';
       tip.style.opacity=1;
       clearTimeout(tip._t);tip._t=setTimeout(()=>{tip.style.opacity=0;},3500);});
-    fitAll();declutter();
-    document.getElementById('maploader').classList.add('off');
-  });
+  map.on('load',()=>{fitAll();declutter();
+    document.getElementById('maploader').classList.add('off');});
   setTimeout(()=>document.getElementById('maploader').classList.add('off'),15000);
   /* if the vector style can't come up (offline CDN, odd embed), fall back to a dark raster.
      Keyed on style PARSE, not isStyleLoaded() — that stays false while mere tiles stream. */
@@ -1123,8 +1143,10 @@ function boot(){
 
   /* ── 3D mountain flyover: real terrain + satellite drape + the route on the slope ── */
   const FLY={active:false,id:null,orbiting:false,satWas:false};
+  let fitAllReady=false;
   const pill=document.getElementById('flypill');
   pill.querySelector('.fx').addEventListener('click',e=>{e.stopPropagation();flyoverEnd();});
+  pill.querySelector('.fdive').addEventListener('click',e=>{e.stopPropagation();diveToEnd();});
   function orbitStep(){if(!FLY.active||!FLY.orbiting)return;
     if(FLY.swept>=80){FLY.orbiting=false;return;} /* one graceful reveal arc, then rest */
     FLY.swept+=9;
