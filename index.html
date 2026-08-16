@@ -238,7 +238,7 @@
   .cred{position:absolute;right:12px;bottom:9px;z-index:2;font-size:8px;color:rgba(255,255,255,.48);letter-spacing:.04em}
 
   /* row cards — skip layout/paint offscreen for buttery scroll */
-  .card.row{content-visibility:auto;contain-intrinsic-size:auto 100px}
+  .card.row{content-visibility:auto;contain-intrinsic-size:auto 116px}
   .card.row .rbody{display:grid;grid-template-columns:76px 1fr auto;gap:13px;align-items:center;padding:11px}
   .rthumb{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#141917;flex:none}
   .rthumb::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);pointer-events:none}
@@ -250,8 +250,8 @@
   .rstatus{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase}
   .rstatus.go{color:var(--clear)}.rstatus.permit{color:var(--permit)}.rstatus.smoke{color:var(--ember)}
   .rstatus .d{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
-  .rmid h3{font-family:var(--serif);font-size:18.5px;font-weight:400;letter-spacing:-.012em;line-height:1.15;margin-top:5px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rmid h3{font-family:var(--serif);font-size:18px;font-weight:400;letter-spacing:-.012em;line-height:1.16;margin-top:5px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
   .rmid .rmeta{font-size:11.5px;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}
   .rmid .rmeta b{color:var(--ink2);font-weight:500}
   .chev{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line2);
@@ -523,7 +523,7 @@ const IMG_HI={
 };
 const S={go:'Go',permit:'Permit',smoke:'Check smoke'};
 const hi=(o)=>IMG_HI[o.id]||o.img.replace('=w800-h600','=w1600-h1200').replace('/960px-','/1920px-'); // 2x asset for hero surfaces
-const lo=(u)=>u.replace('=w800-h600','=w320-h240').replace('/960px-','/320px-'); // right-sized thumbs
+const lo=(u)=>u.replace('=w800-h600','=w320-h240').replace('/960px-','/330px-'); // right-sized thumbs (330 = Wikimedia's allowed width)
 /* AirNow category color for an AQI value */
 const aqiColor=v=>v<=50?'var(--clear)':v<=100?'var(--permit)':'var(--ember)';
 /* sunrise/sunset for Sun Aug 16 2026 — NOAA simplified, ±~5 min */
@@ -1112,7 +1112,7 @@ function boot(){
          ${statStrip(o)}`
       : `<span class="accent"></span>
          <div class="rbody">
-           <div class="rthumb"><img src="${lo(o.img)}" alt="" loading="lazy" decoding="async"><span class="rnum">${o.rank}</span></div>
+           <div class="rthumb"><img src="${lo(o.img)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${o.img}'"><span class="rnum">${o.rank}</span></div>
            <div class="rmid"><span class="rstatus ${o.cls}"><span class="d"></span>${S[o.cls]}</span>
              <h3>${o.name}</h3>
              <div class="rmeta"><b>${o.dist}</b> mi · <b>${o.gain.toLocaleString()}</b> ft · <b>${o.drive}</b></div></div>
@@ -1128,7 +1128,7 @@ function boot(){
   /* ── mobile deck ── */
   const deck=document.getElementById('deck');
   OPTIONS.forEach(o=>{const el=document.createElement('div');el.className='dcard';el.dataset.id=o.id;el.dataset.cls=o.cls;
-    el.innerHTML=`<div class="dph"><img src="${lo(o.img)}" alt="" loading="lazy" decoding="async"><span class="dnum">${o.rank}</span></div>
+    el.innerHTML=`<div class="dph"><img src="${lo(o.img)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${o.img}'"><span class="dnum">${o.rank}</span></div>
       <div class="db"><span class="dstatus ${o.cls}"><span class="d"></span>${S[o.cls]}</span>
         <h4>${o.name}</h4>
         <span class="dmeta"><b>${o.dist}</b> mi · <b>${o.drive}</b> · AQI <b class="daqi" data-trip="${o.id}" style="color:${aqiColor(o.aqi.v)}">${o.aqi.v}</b></span></div>`;
