@@ -944,9 +944,11 @@ function boot(){
   map.on('load',()=>{
     const firstSym=(map.getStyle().layers.find(l=>l.type==='symbol')||{}).id;
     /* terrain hillshade under the labels — real topography for a hiking map */
-    /* self-hosted WA terrain (the AWS bucket serves no CORS headers — browsers reject it) */
+    /* self-hosted WA terrain (the AWS bucket serves no CORS headers — browsers reject it).
+       file:// pages cannot fetch local folders — borrow the local dev server there. */
+    const demBase=location.protocol==='file:'?'http://localhost:8123/':new URL('.',location.href).href;
     map.addSource('dem',{type:'raster-dem',encoding:'terrarium',tileSize:256,maxzoom:11,
-      tiles:[new URL('dem/{z}/{x}/{y}.png',location.href).href]});
+      tiles:[demBase+'dem/{z}/{x}/{y}.png']});
     map.addLayer({id:'hillshade',type:'hillshade',source:'dem',paint:{
       'hillshade-shadow-color':'#000000','hillshade-highlight-color':'#46534a',
       'hillshade-accent-color':'#141a17','hillshade-exaggeration':.42}},firstSym);
