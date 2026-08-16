@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+<title>The Far List — Washington overnights</title>
+<meta name="description" content="Nineteen Washington backpacking overnights within ~4 hours, ranked for clean air against live AirNow data, with a live smoke/AQI map layer. Aug 16–18.">
+<meta name="theme-color" content="#0a0d0c">
+<link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="preconnect" href="https://elevation-tiles-prod.s3.amazonaws.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,380..600;1,9..144,380..600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ground */
+    --void:#080b0a; --base:#0d1211; --panel:rgba(15,20,19,.82); --raise:rgba(255,255,255,.035);
+    --line:rgba(255,255,255,.085); --line2:rgba(255,255,255,.05);
+    /* ink */
+    --ink:#f2f5f0; --ink2:#cbd2c7; --muted:#9aa59b; --faint:#7c887e;
+    /* signal — semantic only: green=go, amber=permit, ember=smoke/fire */
+    --clear:#7ee0a4; --permit:#f2c44e; --ember:#ff7a52;
+    --g-good:#5fd08b;--g-mod:#f0d64e;--g-usg:#f79b4a;--g-unh:#f2624c;--g-vun:#b06ad0;--g-haz:#a4574a;
+    --sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --serif:'Fraunces','Instrument Serif',Georgia,serif;
+    --blur:saturate(150%) blur(22px);
+    --sh1:0 1px 2px rgba(0,0,0,.4);
+    --sh2:0 8px 30px -12px rgba(0,0,0,.7),0 2px 8px rgba(0,0,0,.35);
+    --sh3:0 32px 70px -24px rgba(0,0,0,.85),0 4px 18px rgba(0,0,0,.4);
+    --ease:cubic-bezier(.22,.61,.24,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--void);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;
+    letter-spacing:-.008em;overflow:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+  .tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  ::selection{background:rgba(126,224,164,.28)}
+  :focus-visible{outline:2px solid rgba(126,224,164,.8);outline-offset:3px;border-radius:6px}
+  body{-webkit-tap-highlight-color:transparent}
+
+  /* ── map ─────────────────────────────────────────── */
+  #map{position:fixed;inset:0;background:var(--base);z-index:0}
+  #scrim{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(90deg,rgba(5,8,7,.5),rgba(5,8,7,0) 30%),
+      radial-gradient(120% 95% at 62% 42%,transparent 58%,rgba(4,7,6,.44) 100%)}
+  @media (max-width:920px){#scrim{background:radial-gradient(130% 100% at 50% 42%,transparent 55%,rgba(4,7,6,.5) 100%)}}
+  /* MapLibre chrome, matched to the design system */
+  .maplibregl-canvas{outline:none}
+  .maplibregl-ctrl-group{background:var(--panel)!important;backdrop-filter:var(--blur);
+    border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--sh2)!important;overflow:hidden}
+  .maplibregl-ctrl-group button{width:36px!important;height:36px!important;background:transparent!important}
+  .maplibregl-ctrl-group button:hover{background:rgba(40,48,45,.92)!important}
+  .maplibregl-ctrl-group button+button{border-top:1px solid var(--line2)!important}
+  .maplibregl-ctrl button .maplibregl-ctrl-icon{filter:invert(.92) opacity(.9)}
+  .maplibregl-ctrl-top-right{top:10px;right:10px}
+  .maplibregl-ctrl-attrib{background:rgba(8,11,10,.72)!important;font-size:9px!important;
+    border-radius:6px 0 0 0;backdrop-filter:blur(8px)}
+  .maplibregl-ctrl-attrib,.maplibregl-ctrl-attrib a{color:var(--muted)!important}
+  .maplibregl-ctrl-attrib-button{filter:invert(.8)}
+  /* live AQI station chips (vector-crisp, ours — not baked into raster tiles) */
+  .aqchip{--c:var(--clear);display:flex;flex-direction:column;align-items:center;gap:0;
+    min-width:26px;padding:2.5px 7px;border-radius:8px;
+    background:rgba(8,11,10,.87);background:color-mix(in srgb,var(--c) 12%,rgba(8,11,10,.9));
+    border:1px solid var(--c);color:var(--c);font-variant-numeric:tabular-nums;
+    box-shadow:0 0 12px -3px var(--c),0 2px 6px rgba(0,0,0,.45);
+    backdrop-filter:blur(5px);cursor:pointer;z-index:1;white-space:nowrap;
+    transition:transform .15s}
+  .aqchip:hover{transform:scale(1.08)}
+  .fpin{cursor:pointer}
+  .aqchip .v{font-size:10.5px;font-weight:700;line-height:1.25}
+  .aqchip.sev{padding:3.5px 8px}
+  .aqchip.sev .v{font-size:12px}
+  .aqchip .nm{display:none;font-size:7.5px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--ink2);opacity:.85;font-weight:600;max-width:92px;overflow:hidden;
+    text-overflow:ellipsis;line-height:1.35}
+  #map.znames .aqchip .nm{display:block}
+  /* shared map tooltip */
+  #maptip{position:fixed;z-index:60;pointer-events:none;background:rgba(12,16,15,.95);
+    border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:11.5px;line-height:1.45;
+    color:var(--ink2);box-shadow:var(--sh2);opacity:0;transition:opacity .15s;max-width:250px;backdrop-filter:blur(10px)}
+  #maptip b{font-weight:600;color:var(--ink)}
+  .pinwrap{z-index:2}
+  /* 3D flyover pill + cinematic state */
+  #flypill{position:fixed;z-index:9;top:16px;left:50%;transform:translate(-50%,-10px);
+    display:flex;align-items:center;gap:10px;padding:9px 10px 9px 16px;
+    background:var(--panel);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+    border:1px solid var(--line);border-radius:999px;box-shadow:var(--sh3);
+    font-size:12px;opacity:0;pointer-events:none;transition:opacity .35s,transform .45s var(--ease)}
+  #flypill.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  #flypill b{font-family:var(--serif);font-size:14.5px;font-weight:400;letter-spacing:-.01em;white-space:nowrap}
+  #flypill .fmeta{font-size:10.5px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+  #flypill .fdot{width:7px;height:7px;border-radius:50%;background:var(--clear);
+    box-shadow:0 0 9px var(--clear);animation:ember 2.4s ease-in-out infinite;flex:none}
+  #flypill .fx{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);
+    background:transparent;color:var(--ink2);font:inherit;font-size:12px;cursor:pointer;flex:none;
+    transition:background .2s,transform .12s}
+  #flypill .fx:hover{background:rgba(255,255,255,.08)}
+  #flypill .fx:active{transform:scale(.92)}
+  @media (min-width:921px){#flypill{left:calc(50% + 233px)}}
+  @media (max-width:920px){#flypill{top:auto;bottom:calc(214px + env(safe-area-inset-bottom))}
+    #flypill .fmeta{display:none}}
+  body.flying .aqchip,body.flying .fpin{display:none!important}
+  /* surround HUD — one stat per module, right rail on desktop */
+  #flyhud{position:fixed;z-index:9;right:18px;top:50%;transform:translateY(-50%);
+    display:flex;flex-direction:column;gap:10px;pointer-events:none}
+  .fmod{background:var(--panel);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+    border:1px solid var(--line);border-radius:14px;padding:11px 14px;min-width:148px;
+    box-shadow:var(--sh2);opacity:0;transform:translateX(14px);
+    transition:opacity .4s var(--ease),transform .5s var(--ease)}
+  body.flying .fmod{opacity:1;transform:none}
+  body.flying .fmod:nth-child(2){transition-delay:.07s}
+  body.flying .fmod:nth-child(3){transition-delay:.14s}
+  body.flying .fmod:nth-child(4){transition-delay:.21s}
+  .fmod label{display:block;font-size:8.5px;letter-spacing:.17em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;margin-bottom:4px}
+  .fmod .fv{font-family:var(--serif);font-size:21px;line-height:1.05;letter-spacing:-.01em}
+  .fmod .fs{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.03em}
+  .fmod .fsvg{margin-top:6px}
+  #fm-air .fv{color:var(--aircol,var(--clear))}
+  @media (max-width:920px){
+    #flyhud{top:auto;right:10px;left:10px;bottom:calc(262px + env(safe-area-inset-bottom));
+      transform:none;flex-direction:row;gap:8px;overflow-x:auto;scrollbar-width:none}
+    .fmod{min-width:118px;padding:9px 12px;flex:none}
+    .fmod .fv{font-size:17px}}
+  /* map boot indicator — gone the moment the style lands */
+  #maploader{position:fixed;z-index:8;bottom:20px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+    background:var(--panel);backdrop-filter:var(--blur);border:1px solid var(--line);
+    font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+    transition:opacity .5s;pointer-events:none}
+  @media (min-width:921px){#maploader{left:calc(50% + 233px)}}
+  #maploader span{width:6px;height:6px;border-radius:50%;background:var(--clear);
+    box-shadow:0 0 8px var(--clear);animation:ember 1.6s ease-in-out infinite}
+  #maploader.off{opacity:0}
+
+  /* pins */
+  .pinwrap{position:relative;display:grid;place-items:center}
+  .pin{border-radius:50%;display:grid;place-items:center;color:#07100b;font-weight:700;font-size:10.5px;
+    letter-spacing:-.02em;transition:transform .32s var(--ease);box-shadow:0 2px 10px rgba(0,0,0,.6)}
+  .pin::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1.5px solid rgba(255,255,255,.16)}
+  .pin.go{background:var(--clear);box-shadow:0 0 0 1px rgba(126,224,164,.5),0 0 22px -4px var(--clear)}
+  .pin.permit{background:var(--permit);box-shadow:0 0 0 1px rgba(242,196,78,.5),0 0 22px -4px var(--permit)}
+  .pin.smoke{background:var(--ember);color:#180703;box-shadow:0 0 0 1px rgba(255,122,82,.5),0 0 22px -4px var(--ember)}
+  .pinwrap.sel .pin{transform:scale(1.32)}
+  .pinwrap.sel::before{content:'';position:absolute;width:250%;height:250%;border-radius:50%;
+    border:1px solid rgba(255,255,255,.5);animation:breathe 3s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:scale(.9);opacity:.75}50%{transform:scale(1.06);opacity:.3}}
+  .pinwrap.top::after{content:'';position:absolute;width:230%;height:230%;border-radius:50%;background:var(--clear);
+    opacity:.3;animation:ping 3s cubic-bezier(0,0,.2,1) infinite;z-index:-1}
+  @keyframes ping{0%{transform:scale(.5);opacity:.45}75%,100%{transform:scale(1.7);opacity:0}}
+  .fpin{width:9px;height:9px;border-radius:50%;background:#ff8a3d;
+    box-shadow:0 0 0 2px rgba(255,138,61,.18),0 0 14px 2px rgba(255,110,40,.55);animation:ember 2.4s ease-in-out infinite}
+  @keyframes ember{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.18)}}
+
+  /* ── desktop panel ───────────────────────────────── */
+  #panel{position:fixed;z-index:10;top:16px;left:16px;width:428px;max-height:calc(100dvh - 32px);
+    display:flex;flex-direction:column;background:var(--panel);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+    border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh3);overflow:hidden;
+    animation:panelIn .8s var(--ease) both}
+  @keyframes panelIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+  #panel::before{content:'';position:absolute;inset:0 0 auto;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);pointer-events:none}
+
+  /* compact product toolbar — the list is the hero */
+  .pbar{display:flex;align-items:center;gap:10px;padding:15px 20px 11px}
+  .mark{display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.24em;
+    font-weight:700;color:var(--ink)}
+  .mark svg{width:18px;height:11px;fill:none;stroke:var(--clear);stroke-width:1.8;
+    stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(126,224,164,.5))}
+  .pbar-right{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:9.5px;
+    letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:600;cursor:default}
+  .livedot{position:relative;width:6px;height:6px;border-radius:50%;background:var(--clear);
+    box-shadow:0 0 8px var(--clear)}
+  .livedot::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--clear);
+    animation:ping 2.6s ease-out infinite}
+
+  /* segmented filter */
+  .seg{position:relative;display:flex;gap:2px;margin:0 18px;background:rgba(0,0,0,.3);
+    border:1px solid var(--line2);border-radius:13px;padding:4px}
+  .seg button{position:relative;z-index:1;flex:1;background:none;border:none;font:inherit;font-size:11.5px;font-weight:500;
+    color:var(--muted);padding:10px 4px;cursor:pointer;border-radius:9px;transition:color .25s,transform .12s;white-space:nowrap}
+  .seg button:active{transform:scale(.96)}
+  .seg button:hover{color:var(--ink2)}
+  .seg button.on{color:var(--ink);font-weight:600}
+  .seg .slider{position:absolute;top:4px;bottom:4px;background:rgba(255,255,255,.09);border:1px solid var(--line);
+    border-radius:9px;box-shadow:var(--sh1);transition:transform .42s var(--ease),width .42s var(--ease);z-index:0}
+  .seg .count{font-size:9.5px;color:var(--faint);margin-left:4px;font-variant-numeric:tabular-nums}
+
+  #stack{overflow-y:auto;padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;
+    scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent;
+    mask-image:linear-gradient(to bottom,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+  #stack::-webkit-scrollbar{width:10px}
+  #stack::-webkit-scrollbar-thumb{background:rgba(255,255,255,.13);border-radius:6px;border:3px solid transparent;background-clip:padding-box}
+  #stack::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22);background-clip:padding-box;border:3px solid transparent}
+
+  .pfoot{padding:13px 24px 16px;font-size:9.5px;line-height:1.65;color:var(--faint);border-top:1px solid var(--line2)}
+  .pfoot a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+  .pfoot a:hover{color:var(--ink2)}
+
+  /* ── cards ───────────────────────────────────────── */
+  .card{position:relative;flex:0 0 auto;border:1px solid var(--line2);border-radius:17px;background:var(--raise);cursor:pointer;
+    transition:border-color .3s,background .3s,transform .35s var(--ease);
+    animation:cardIn .6s var(--ease) both}
+  @keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .card:hover{border-color:rgba(255,255,255,.17);background:rgba(255,255,255,.055)}
+  .card:active{transform:scale(.988)}
+  .card.on{border-color:rgba(126,224,164,.45);background:rgba(126,224,164,.055)}
+  .card .accent{position:absolute;left:0;top:16px;bottom:16px;width:2px;border-radius:2px;opacity:0;
+    transition:opacity .3s;background:var(--clear)}
+  .card.on .accent{opacity:1}
+  .card[data-cls=permit] .accent{background:var(--permit)}
+  .card[data-cls=smoke] .accent{background:var(--ember)}
+
+  /* hero (rank 1) */
+  .card.hero{overflow:hidden}
+  .ph{position:relative;aspect-ratio:16/10;background:#141917;overflow:hidden}
+  .ph img{width:100%;height:100%;object-fit:cover;display:block;
+    transition:transform .9s var(--ease),filter .5s;filter:saturate(.92) contrast(1.04)}
+  .card:hover .ph img{transform:scale(1.05)}
+  .ph::after{content:'';position:absolute;inset:0;
+    background:linear-gradient(to top,rgba(6,9,8,.94) 4%,rgba(6,9,8,.45) 38%,rgba(6,9,8,.05) 68%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+  .badge{position:absolute;top:13px;left:13px;z-index:2;display:flex;align-items:center;gap:7px;
+    background:rgba(8,11,10,.6);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 9px;
+    font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;backdrop-filter:blur(10px)}
+  .badge .d{width:6px;height:6px;border-radius:50%;box-shadow:0 0 8px currentColor}
+  .d.go{background:var(--clear);color:var(--clear)} .d.permit{background:var(--permit);color:var(--permit)}
+  .d.smoke{background:var(--ember);color:var(--ember)}
+  .badge.go{color:var(--clear)}.badge.permit{color:var(--permit)}.badge.smoke{color:var(--ember)}
+  .rk{position:absolute;top:2px;right:14px;z-index:2;font-family:var(--serif);font-size:52px;line-height:1;
+    color:rgba(255,255,255,.9);text-shadow:0 2px 24px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
+  .cap{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
+  .cap h3{font-family:var(--serif);font-size:26px;font-weight:400;letter-spacing:-.015em;line-height:1.08}
+  .cap .loc{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.62);margin-top:6px}
+  .cred{position:absolute;right:12px;bottom:9px;z-index:2;font-size:8px;color:rgba(255,255,255,.48);letter-spacing:.04em}
+
+  /* row cards — skip layout/paint offscreen for buttery scroll */
+  .card.row{content-visibility:auto;contain-intrinsic-size:auto 100px}
+  .card.row .rbody{display:grid;grid-template-columns:76px 1fr auto;gap:13px;align-items:center;padding:11px}
+  .rthumb{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#141917;flex:none}
+  .rthumb::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);pointer-events:none}
+  .rthumb img{width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.05);transition:transform .8s var(--ease)}
+  .card:hover .rthumb img{transform:scale(1.07)}
+  .rthumb .rnum{position:absolute;left:0;bottom:0;z-index:2;font-family:var(--serif);font-size:17px;
+    color:#fff;padding:1px 7px 2px;background:rgba(8,11,10,.72);border-radius:0 9px 0 10px;backdrop-filter:blur(6px)}
+  .rmid{min-width:0}
+  .rstatus{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase}
+  .rstatus.go{color:var(--clear)}.rstatus.permit{color:var(--permit)}.rstatus.smoke{color:var(--ember)}
+  .rstatus .d{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+  .rmid h3{font-family:var(--serif);font-size:18.5px;font-weight:400;letter-spacing:-.012em;line-height:1.15;margin-top:5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rmid .rmeta{font-size:11.5px;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}
+  .rmid .rmeta b{color:var(--ink2);font-weight:500}
+  .chev{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line2);
+    color:var(--muted);transition:transform .38s var(--ease),color .25s,border-color .25s}
+  .card:hover .chev{color:var(--ink2);border-color:var(--line)}
+  .card.on .chev{transform:rotate(180deg);color:var(--clear);border-color:rgba(126,224,164,.4)}
+  .chev svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* stat strip */
+  .strip{display:flex;align-items:center;gap:0;padding:12px 15px;border-top:1px solid var(--line2)}
+  .stat{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);padding-right:10px;white-space:nowrap}
+  .stat+.stat{padding-left:10px;border-left:1px solid var(--line2)}
+  .stat svg{width:13px;height:13px;stroke:var(--faint);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .stat b{color:var(--ink);font-weight:600;letter-spacing:-.01em}
+  .elev{margin-left:auto;flex:none;opacity:.85}
+  .elev svg{display:block}
+  @media (max-width:410px){.strip .elev{display:none}} /* never let the strip overflow */
+
+  /* detail */
+  .detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease);border-top:1px solid transparent}
+  .card.on .detail{grid-template-rows:1fr;border-top-color:var(--line2)}
+  .dinner{overflow:hidden}
+  .dpad{padding:15px}
+  .why{font-size:13.5px;color:var(--ink2);line-height:1.6;max-width:56ch;text-wrap:pretty}
+  .why::first-letter{font-family:var(--serif);font-size:20px;line-height:1}
+  dl.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:16px;background:var(--line2);
+    border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+  .facts>div{background:rgba(10,14,13,.6);padding:10px 12px}
+  .facts dt{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:4px}
+  .facts dd{font-size:12.5px;color:var(--ink2);line-height:1.45;text-wrap:pretty}
+  ul.notes{list-style:none;margin-top:14px}
+  ul.notes li{font-size:12.5px;color:var(--muted);padding:4px 0 4px 17px;position:relative;line-height:1.5;text-wrap:pretty}
+  ul.notes li::before{content:'';position:absolute;left:0;top:11px;width:7px;height:1px;background:var(--faint)}
+  ul.notes li.warn{color:#ffb59c}
+  ul.notes li.warn::before{background:var(--ember);width:5px;height:5px;border-radius:50%;top:9px;
+    box-shadow:0 0 8px var(--ember)}
+  a.gmap{display:inline-flex;align-items:center;gap:7px;margin-top:15px;padding:10px 15px;
+    border:1px solid var(--line);border-radius:11px;font-size:11.5px;font-weight:600;color:var(--ink);
+    text-decoration:none;letter-spacing:.01em;transition:border-color .25s,background .25s,transform .12s}
+  a.gmap:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.05)}
+  a.gmap:active{transform:scale(.97)}
+  a.gmap svg{width:13px;height:13px;stroke:var(--muted);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ── 3D trail render ── */
+  .r3d{position:relative;margin-top:15px;aspect-ratio:16/9.5;border:1px solid var(--line2);border-radius:12px;
+    overflow:hidden;background:
+      radial-gradient(90% 90% at 50% 100%,rgba(126,224,164,.05),transparent 60%),
+      linear-gradient(180deg,rgba(0,0,0,.22),rgba(0,0,0,.5))}
+  .r3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none;cursor:grab}
+  .r3d canvas:active{cursor:grabbing}
+  .r3d .hud{position:absolute;top:9px;left:12px;right:12px;z-index:2;display:flex;justify-content:space-between;
+    flex-wrap:wrap;gap:3px 10px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);pointer-events:none;font-weight:600}
+  .r3d .hud .tnum{letter-spacing:.05em}
+  .r3d .hint{position:absolute;bottom:9px;left:0;right:0;z-index:2;text-align:center;font-size:9.5px;
+    color:var(--faint);pointer-events:none;transition:opacity .6s;letter-spacing:.08em}
+  .r3d.touched .hint{opacity:0}
+  .r3d .ramp{position:absolute;bottom:10px;right:12px;z-index:2;width:52px;height:5px;border-radius:3px;pointer-events:none;
+    background:linear-gradient(90deg,#31523f,#7ee0a4,#f2f5f0);opacity:.7}
+
+  /* ── legend ──────────────────────────────────────── */
+  #legend{position:fixed;z-index:9;right:18px;bottom:18px;width:242px;background:var(--panel);
+    backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);
+    border-radius:16px;box-shadow:var(--sh3);overflow:hidden;animation:panelIn .8s .12s var(--ease) both}
+  #legend .lsec{padding:13px 15px}
+  #legend .lsec+.lsec{border-top:1px solid var(--line2)}
+  .ltitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .ltitle span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .toggle{display:inline-flex;align-items:center;gap:7px;background:none;border:none;cursor:pointer;font:inherit;
+    font-size:10px;font-weight:600;color:var(--ink2);letter-spacing:.06em;text-transform:uppercase}
+  .toggle .sw{width:28px;height:16px;border-radius:999px;background:rgba(126,224,164,.55);position:relative;transition:background .25s}
+  .toggle .sw::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
+    background:#fff;transition:transform .3s var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+  .toggle.on .sw::after{transform:translateX(12px)}
+  .toggle.off .sw{background:rgba(255,255,255,.13)}
+  #aqiGrad{height:8px;border-radius:5px;
+    background:linear-gradient(90deg,var(--g-good),var(--g-mod),var(--g-usg),var(--g-unh),var(--g-vun),var(--g-haz));
+    box-shadow:0 0 18px -6px rgba(255,160,80,.7)}
+  .aqiScale{display:flex;justify-content:space-between;margin-top:6px;font-size:9.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .aqiFoot{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-size:9.5px;color:var(--faint)}
+  .aqiFoot a{color:var(--clear);font-weight:600;text-decoration:none}
+  .aqiFoot a:hover{text-decoration:underline}
+  .lkeys{display:flex;flex-wrap:wrap;gap:8px 14px}
+  .lkey{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--muted);background:none;border:none;
+    font-family:inherit;padding:0;cursor:default}
+  .lkey .sw2{width:7px;height:7px;border-radius:50%;box-shadow:0 0 8px currentColor}
+  .sw2.go{background:var(--clear);color:var(--clear)}.sw2.permit{background:var(--permit);color:var(--permit)}
+  .sw2.smoke{background:var(--ember);color:var(--ember)}.sw2.fire{background:#ff8a3d;color:#ff8a3d}
+  #fireRow,#satRow{cursor:pointer;transition:opacity .25s}
+  #fireRow:hover,#satRow:hover{color:var(--ink2)}
+  #fireRow.off,#satRow.off{opacity:.35}
+
+  /* ── mobile ──────────────────────────────────────── */
+  #mtop{display:none}#deck{display:none}#sheet{display:none}
+  @media (max-width:920px){
+    #panel,#legend{display:none}
+    .maplibregl-ctrl-top-right{display:none} /* pinch-zoom on touch */
+    #mtop{display:flex;position:fixed;z-index:12;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 12px 14px;
+      gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;
+      background:linear-gradient(180deg,rgba(8,11,10,.94) 35%,rgba(8,11,10,0));pointer-events:none}
+    #mtop>*{pointer-events:auto}
+    #mtop::-webkit-scrollbar{display:none}
+    .mchip{flex:none;background:var(--panel);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:999px;
+      padding:10px 15px;font:inherit;font-size:12px;font-weight:600;color:var(--muted);box-shadow:var(--sh1);
+      white-space:nowrap;display:flex;align-items:center;gap:7px;transition:background .25s,color .25s,border-color .25s,transform .12s}
+    .mchip:active{transform:scale(.95)}
+    .mchip.on{background:var(--ink);color:var(--void);border-color:var(--ink)}
+    .mchip.tog .sw{width:7px;height:7px;border-radius:50%;box-shadow:0 0 8px currentColor}
+    .mchip.tog.off{opacity:.45}
+    .aqiC .sw{width:18px;height:7px;border-radius:2px;
+      background:linear-gradient(90deg,var(--g-good),var(--g-mod),var(--g-usg),var(--g-unh));box-shadow:none}
+    .fireC .sw{background:#ff8a3d;color:#ff8a3d}
+    .satC .sw{background:#7da7c9;color:#7da7c9}
+    .aqiC{margin-left:auto}
+
+    #deck{display:flex;position:fixed;z-index:11;left:0;right:0;bottom:0;gap:12px;overflow-x:auto;
+      scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+      padding:0 14px calc(16px + env(safe-area-inset-bottom))}
+    #deck::-webkit-scrollbar{display:none}
+    #deck::before,#deck::after{content:'';flex:none;width:calc(50vw - 50% - 7px)}
+    .dcard{flex:none;width:82vw;max-width:360px;scroll-snap-align:center;background:var(--panel);backdrop-filter:var(--blur);
+      border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:var(--sh3);
+      display:grid;grid-template-columns:104px 1fr;transition:border-color .3s}
+    .dph{position:relative;background:#141917;overflow:hidden}
+    .dph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.88) contrast(1.05)}
+    .dph .dnum{position:absolute;left:0;bottom:0;font-family:var(--serif);font-size:19px;color:#fff;
+      padding:1px 8px 2px;background:rgba(8,11,10,.72);border-radius:0 10px 0 0;backdrop-filter:blur(6px)}
+    .db{padding:12px 14px;display:flex;flex-direction:column;gap:5px;min-width:0}
+    .dstatus{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase}
+    .dstatus .d{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+    .dstatus.go{color:var(--clear)}.dstatus.permit{color:var(--permit)}.dstatus.smoke{color:var(--ember)}
+    .db h4{font-family:var(--serif);font-size:18px;font-weight:400;letter-spacing:-.012em;line-height:1.14}
+    .dmeta{font-size:11.5px;color:var(--muted);margin-top:auto;font-variant-numeric:tabular-nums}
+    .dmeta b{color:var(--ink2);font-weight:500}
+    .dcard.on{border-color:rgba(126,224,164,.5);box-shadow:0 0 0 1px rgba(126,224,164,.25),var(--sh3)}
+
+    #sheet{display:block;position:fixed;z-index:20;inset:0;pointer-events:none}
+    #sheet .backdrop{position:absolute;inset:0;background:rgba(4,7,6,.66);backdrop-filter:blur(3px);
+      opacity:0;transition:opacity .4s var(--ease)}
+    #sheet.open{pointer-events:auto}
+    #sheet.open .backdrop{opacity:1}
+    #sheet .sbody{position:absolute;left:0;right:0;bottom:0;max-height:92dvh;overflow-y:auto;
+      background:rgba(12,17,15,.96);backdrop-filter:var(--blur);border:1px solid var(--line);border-bottom:none;
+      border-radius:24px 24px 0 0;box-shadow:0 -20px 60px -16px rgba(0,0,0,.9);
+      padding-bottom:calc(28px + env(safe-area-inset-bottom));
+      transform:translateY(101%);transition:transform .42s var(--ease)}
+    #sheet.open .sbody{transform:translateY(0)}
+    #sheet .handle{position:sticky;top:0;display:grid;place-items:center;padding:10px 0 6px;z-index:4;
+      background:linear-gradient(180deg,rgba(12,17,15,.98),rgba(12,17,15,0));touch-action:none}
+    #sheet .handle .bar{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
+    #sheet .shero{position:relative;aspect-ratio:16/9;background:#141917;overflow:hidden;margin-top:-30px}
+    #sheet .shero img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) contrast(1.05)}
+    #sheet .shero::after{content:'';position:absolute;inset:0;
+      background:linear-gradient(to top,rgba(12,17,15,1) 2%,rgba(12,17,15,.3) 45%,transparent 75%);
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+    #sheet .sclose{position:absolute;top:38px;right:14px;z-index:5;width:34px;height:34px;border-radius:50%;
+      background:rgba(8,11,10,.65);backdrop-filter:blur(8px);border:1px solid var(--line);font-size:15px;
+      color:var(--ink);cursor:pointer;line-height:1}
+    #sheet .shead{padding:0 18px;margin-top:-14px;position:relative;z-index:3}
+    #sheet .shead .sstatus{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:600;
+      letter-spacing:.14em;text-transform:uppercase}
+    #sheet .shead .sstatus .d{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+    #sheet .shead h2{font-family:var(--serif);font-size:27px;font-weight:400;letter-spacing:-.018em;margin-top:7px;line-height:1.06}
+    #sheet .shead .sloc{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:7px}
+    #sheet .sstrip{padding:0 18px;margin-top:14px}
+    #sheet .sstrip .strip{border-top:none;border:1px solid var(--line2);border-radius:12px;padding:11px 13px}
+    #sheet .dpad{padding:16px 18px 0}
+  }
+  /* short viewports */
+  @media (min-width:921px) and (max-height:820px){
+    .pbar{padding:12px 20px 8px}
+    .pfoot{padding:11px 22px 13px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition-duration:.01ms!important}
+    .card:hover .ph img,.card:hover .rthumb img{transform:none}
+  }
+</style>
+</head>
+<body>
+<div id="map" role="application" aria-label="Trip map with live air-quality layer"></div>
+<div id="scrim" aria-hidden="true"></div>
+<div id="maploader" aria-hidden="true"><span></span>terrain loading</div>
+
+<!-- ── desktop ─────────────────────────────────────── -->
+<aside id="panel">
+  <div class="pbar">
+    <span class="mark"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M1 11 L6 3 L9 7.5 L12 1 L19 11"/></svg>FAR LIST</span>
+    <span class="pbar-right" title="Rankings, chips and stations refresh from AirNow on load"><span class="livedot"></span>AirNow live</span>
+  </div>
+  <div class="seg" id="seg" role="tablist" aria-label="Filter trips">
+    <span class="slider" id="slider"></span>
+    <button class="on" data-f="all" role="tab" aria-selected="true">All<span class="count">6</span></button>
+    <button data-f="go" role="tab" aria-selected="false">Go<span class="count">0</span></button>
+    <button data-f="permit" role="tab" aria-selected="false">Permit<span class="count">3</span></button>
+    <button data-f="smoke" role="tab" aria-selected="false">Smoke<span class="count">3</span></button>
+  </div>
+  <div id="stack"></div>
+  <div class="pfoot">Photos © their Google contributors / Wikimedia Commons · AQI: <a href="https://fire.airnow.gov" target="_blank" rel="noopener">AirNow</a> live stations · 3D trails: routes © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, elevation © Open-Meteo / Copernicus DEM · map © OpenFreeMap / OpenMapTiles / OSM, terrain © Mapzen–AWS · trips from WA Smoke Blog, NPS/USFS, WTA · fire pins approximate · burn ban: stoves only.</div>
+</aside>
+
+<!-- ── mobile ──────────────────────────────────────── -->
+<div id="mtop">
+  <button class="mchip on" data-f="all">All</button>
+  <button class="mchip" data-f="go">Go</button>
+  <button class="mchip" data-f="permit">Permit</button>
+  <button class="mchip" data-f="smoke">Smoke</button>
+  <button class="mchip tog aqiC on" id="aqiBtnM"><span class="sw"></span>Live AQI</button>
+  <button class="mchip tog fireC on" id="fireBtnM"><span class="sw"></span>Fires</button>
+  <button class="mchip tog satC off" id="satBtnM"><span class="sw"></span>Satellite</button>
+</div>
+<div id="deck"></div>
+<div id="sheet"><div class="backdrop"></div><div class="sbody"><div class="handle"><span class="bar"></span></div><div id="sheetContent"></div></div></div>
+
+<!-- 3D flyover info pill + surround HUD -->
+<div id="flypill" role="status"><span class="fdot"></span><b></b><span class="fmeta tnum"></span><button class="fx" aria-label="Exit 3D view">✕</button></div>
+<div id="flyhud" aria-hidden="true">
+  <div class="fmod" id="fm-air"><label>Air · live</label><div class="fv tnum"></div><div class="fs"></div></div>
+  <div class="fmod" id="fm-dist"><label>Distance</label><div class="fv tnum"></div><div class="fs"></div></div>
+  <div class="fmod" id="fm-climb"><label>Climb</label><div class="fv tnum"></div><div class="fs fsvg"></div></div>
+  <div class="fmod" id="fm-light"><label>Light · Aug 16</label><div class="fv tnum"></div><div class="fs"></div></div>
+</div>
+
+<!-- ── legend ──────────────────────────────────────── -->
+<div id="legend">
+  <div class="lsec">
+    <div class="ltitle"><span>Live air quality</span><button class="toggle on" id="aqiBtn" aria-pressed="true"><span class="sw"></span><span class="lbl">On</span></button></div>
+    <div id="aqiGrad"></div>
+    <div class="aqiScale"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span><span>300+</span></div>
+    <div class="aqiFoot"><span>Good → Hazardous · US EPA</span><a href="https://fire.airnow.gov" target="_blank" rel="noopener">AirNow ↗</a></div>
+  </div>
+  <div class="lsec">
+    <div class="lkeys">
+      <span class="lkey"><span class="sw2 go"></span>Go</span>
+      <span class="lkey"><span class="sw2 permit"></span>Permit</span>
+      <span class="lkey"><span class="sw2 smoke"></span>Check smoke</span>
+      <button class="lkey" id="fireRow"><span class="sw2 fire"></span>Fires, approx.</button>
+      <button class="lkey off" id="satRow"><span class="sw2" style="background:#7da7c9;color:#7da7c9"></span>Satellite</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js" defer></script>
+<!-- three.js loads on demand, first time a 3D trail panel opens -->
+<script>
+const IMG={
+  grand:'https://lh3.googleusercontent.com/place-photos/AG9NLjDKR0z6aUQyaa-Vm2omYEDtpWpQnTYIrlVaA7WhFeT6yYFV4xvHjkt_ujH8EDzoSb6UwpAcUYpgN9Q9gJ0Oo6kBvcGBEWn6jEfcbUJTCdN1LQT8A8MaWmIKGwkP_nFLZ2J9rkFxjJyl9zTHuQ=w800-h600',
+  goat:'https://lh3.googleusercontent.com/place-photos/AG9NLjBiuHUAnVwxz85Ix7Vu3fBnSPGboQu9bSs7lQzHSb70B3x00fdfzNx8XWLGJ79eLIk_PgqVDgvqGJlzdKCVyKn7-xt5guiBk9ekbKpF05IiTiO2EgcoZMa4ZIHC7zEoRfLCr7dbOBHYSRyfKC4=w800-h600',
+  margaret:'https://lh3.googleusercontent.com/place-photos/AG9NLjCFk2SD-BwCP8MhdYJ2QIIAl87oJZ2_w28hQf3VqK_75MFridxj8d7Z-YcsT2CoudBcmW37AyAoqGzduQ_2FQQzuerFPm3tFSU_uIbpNQTBEvYHNEB9pyDvmxP5tojO1zGQXYgCDmaXKUUZyw=w800-h600',
+  royal:'https://lh3.googleusercontent.com/place-photos/AG9NLjCTqavkjF28ySYFvFmDlMK-TSCoW88fFmzqlLDkdu8JbsslFPPN0y1050YinyvaPU6H82b_wTNl84co7lo6uexz23-COtZDk28Gm-pvWYDvw9jPUfTP2WHAPlcD_3rpLBQxj8BRzVC3o-SeiWw=w800-h600',
+  marmot:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Sunrise_at_Marmot_Pass%2C_looking_west_towards_Olympic_National_Park_%2849200620092%29.jpg/960px-Sunrise_at_Marmot_Pass%2C_looking_west_towards_Olympic_National_Park_%2849200620092%29.jpg',
+  ozette:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Cape_Alava%2C_Ozette_Island.jpg/960px-Cape_Alava%2C_Ozette_Island.jpg',
+  townsend:'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Mount_Townsend_-_Flickr_-_brewbooks.jpg/960px-Mount_Townsend_-_Flickr_-_brewbooks.jpg',
+  tubal:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/CLOUDS_FORMING_OVER_BUCKHORN_WILDERNESS%2C_Olympic_National_Forest_%2824763152469%29.jpg/960px-CLOUDS_FORMING_OVER_BUCKHORN_WILDERNESS%2C_Olympic_National_Forest_%2824763152469%29.jpg',
+  thirdbeach:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Toleak_Point_sunset_1995.jpg/960px-Toleak_Point_sunset_1995.jpg',
+  blanca:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Blanca_Lake_Hudak.jpg/960px-Blanca_Lake_Hudak.jpg',
+  snowgem:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Upper_Snow_Lake_at_sunset_%2811_October_2024%29.jpg/960px-Upper_Snow_Lake_at_sunset_%2811_October_2024%29.jpg',
+  gothic:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Gothic_Basin%2C_Cascades%2C_WA.jpg/960px-Gothic_Basin%2C_Cascades%2C_WA.jpg',
+  goatlake:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Looking_west_on_Goat_Lake_%284611905621%29.jpg/960px-Looking_west_on_Goat_Lake_%284611905621%29.jpg',
+  necklace:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Jade_Lake%2C_Necklace_Valley.jpg/960px-Jade_Lake%2C_Necklace_Valley.jpg',
+  summerland:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Summerland_%28Mount_Rainier_National_Park%29.jpg/960px-Summerland_%28Mount_Rainier_National_Park%29.jpg',
+  spray:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Mount_Rainier_from_Spray_Park_-_2_%282006%29.jpg/960px-Mount_Rainier_from_Spray_Park_-_2_%282006%29.jpg',
+  ingalls:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Ingalls_Lake_and_Mount_Stuart.jpg/960px-Ingalls_Lake_and_Mount_Stuart.jpg',
+  tuckrobin:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Robin_Lakes_and_Mount_Daniel_%2849200427981%29.jpg/960px-Robin_Lakes_and_Mount_Daniel_%2849200427981%29.jpg',
+  peggys:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Cathedral_Rock_27719.JPG/960px-Cathedral_Rock_27719.JPG'
+};
+const IMG_HI={
+  marmot:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Sunrise_at_Marmot_Pass%2C_looking_west_towards_Olympic_National_Park_%2849200620092%29.jpg/1920px-Sunrise_at_Marmot_Pass%2C_looking_west_towards_Olympic_National_Park_%2849200620092%29.jpg',
+  ozette:'https://upload.wikimedia.org/wikipedia/commons/a/ad/Cape_Alava%2C_Ozette_Island.jpg'
+};
+const S={go:'Go',permit:'Permit',smoke:'Check smoke'};
+const hi=(o)=>IMG_HI[o.id]||o.img.replace('=w800-h600','=w1600-h1200').replace('/960px-','/1920px-'); // 2x asset for hero surfaces
+const lo=(u)=>u.replace('=w800-h600','=w320-h240').replace('/960px-','/320px-'); // right-sized thumbs
+/* AirNow category color for an AQI value */
+const aqiColor=v=>v<=50?'var(--clear)':v<=100?'var(--permit)':'var(--ember)';
+/* sunrise/sunset for Sun Aug 16 2026 — NOAA simplified, ±~5 min */
+function sunTimes(lat,lng){
+  const jdn=367*2026-Math.floor(7*(2026+Math.floor((8+9)/12))/4)+Math.floor(275*8/9)+16+1721014.0; // noon JDN Aug 16 2026
+  const n=jdn-2451545.0+0.0008,Js=n-lng/360,M=(357.5291+0.98560028*Js)%360,Mr=M*Math.PI/180;
+  const C=1.9148*Math.sin(Mr)+0.02*Math.sin(2*Mr)+0.0003*Math.sin(3*Mr);
+  const L=(M+C+180+102.9372)%360,Lr=L*Math.PI/180;
+  const Jt=2451545.0+Js+0.0053*Math.sin(Mr)-0.0069*Math.sin(2*Lr);
+  const delta=Math.asin(Math.sin(Lr)*Math.sin(23.4397*Math.PI/180)),latr=lat*Math.PI/180;
+  const H=Math.acos((Math.sin(-0.833*Math.PI/180)-Math.sin(latr)*Math.sin(delta))/(Math.cos(latr)*Math.cos(delta)))*180/Math.PI;
+  const fmt=j=>new Date((j-2440587.5)*86400000).toLocaleTimeString('en-US',
+    {hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'});
+  return {rise:fmt(Jt-H/360),set:fmt(Jt+H/360)};}
+/* aqi = AirNow observation Aug 15 ~3 PM PDT + weekend forecast; refreshed live on load when reachable */
+const OPTIONS=[
+  {id:'grand',rank:1,cls:'permit',img:IMG.grand,credit:'Diana Robinson',
+   name:'Grand Valley — Grand, Moose & Gladys',loc:'Olympics rain shadow · Obstruction Point',
+   lat:47.9185,lng:-123.3819,dist:15,gain:2700,drive:'3.5–4 h',
+   aqi:{v:14,cat:'Good',area:'Port Angeles'},
+   facts:[['Permit','Olympic NP quota — reserve on recreation.gov tonight'],['Fishing','Brook trout in all three lakes · no license in the park'],['Camp','Established sites at each lake · bear canister required'],['Trailhead','Obstruction Point — 8 mi narrow gravel']],
+   why:'Verified the cleanest mountain air on the board: Port Angeles reads AQI 14 now and holds Good all weekend. A dry rain-shadow basin under Mount Deception with three fishable lakes and a ridge walk toward Olympus.',
+   notes:[['','AirNow: 14 now · forecast 28 Sat and Sun — Good throughout'],['','Obstruction Point Rd is slow gravel with drop-offs; no RVs/trailers'],['','Fires prohibited above 3,500 ft — stove only']]},
+  {id:'royal',rank:2,cls:'permit',img:IMG.royal,credit:'Alex Hill',
+   name:'Royal Basin — Royal Lake',loc:'Northeast Olympics · Upper Dungeness',
+   lat:47.8775,lng:-123.1374,dist:15,gain:2700,drive:'~3 h',
+   aqi:{v:22,cat:'Good',area:'Port Townsend'},
+   facts:[['Permit','Olympic NP quota — check availability tonight'],['Fishing','Small brook trout · no license in the park'],['Camp','Designated sites near Royal Lake · canister recommended'],['Trailhead','Upper Dungeness — long bumpy gravel, most cars OK']],
+   why:'A tight cirque under Mount Deception with a wildflower upper basin, deep in the rain shadow and clear of the peninsula fires. Port Townsend holds AQI 22 Good straight through Sunday.',
+   notes:[['','AirNow: 22 now · forecast 22 Sat and Sun — steady Good'],['','Old-growth approach, then a steep pull into the basin'],['','Park-wide burn ban; stove only']]},
+  {id:'marmot',rank:3,cls:'go',img:IMG.marmot,credit:'USFS PNW, public domain',
+   name:'Marmot Pass — Upper Big Quilcene',loc:'Buckhorn Wilderness · rain-shadow edge',
+   lat:47.8266,lng:-123.1132,dist:10.6,gain:3500,drive:'~2.5 h',
+   aqi:{v:18,cat:'Good',area:'Bremerton area'},
+   facts:[['Permit','Free self-issue at the wilderness boundary — no quota, no lottery'],['Fishing','Skip it here — closed-canopy creek water'],['Camp','Shelter Rock at 2.6 mi · Camp Mystery at 4.6 mi'],['Trailhead','Upper Big Quilcene — decent gravel · NW Forest Pass']],
+   why:'The only true walk-up on the list: no quota, no reservation, verified Good air (AQI 18), and the shortest drive. A well-graded old stock trail up the Big Quilcene to a 6,000 ft pass with Buckhorn and the inner Olympics stacked to the horizon.',
+   notes:[['','Camp at Camp Mystery, tag the pass for sunset — it faces Olympus'],['','Last reliable water is just past Mystery — tank up there'],['','Weekend-popular: arrive early for trailhead parking']]},
+  {id:'ozette',rank:4,cls:'permit',img:IMG.ozette,credit:'Ron Clausen, CC BY-SA 4.0',
+   name:'Ozette Triangle — Cape Alava',loc:'Olympic coast · Lake Ozette',
+   lat:48.1587,lng:-124.7030,dist:9.4,gain:350,drive:'~4.5 h',
+   aqi:{v:10,cat:'Good',area:'Neah Bay (Makah)'},
+   facts:[['Permit','Olympic NP wilderness permit on recreation.gov · bear canister required'],['Fishing','No — tidepools instead: sculpins, anemones, otters offshore'],['Camp','Beach sites above the tideline at Cape Alava & Sand Point'],['Trailhead','Ozette Ranger Station — paved the whole way']],
+   why:'The cleanest air in the state, full stop — AQI 10 in marine air the fires can’t reach. Boardwalks through coastal prairie to the westernmost point of the lower 48, then a beach mile past the Wedding Rocks petroglyphs.',
+   notes:[['warn','Carry a tide table — the beach leg pinches at high tide'],['','Boardwalks are slick when wet; the gain is basically zero'],['','Hard-sided canister mandatory — the raccoons are professionals']]},
+  {id:'townsend',rank:5,cls:'go',img:IMG.townsend,credit:'brewbooks, CC BY-SA 2.0',
+   name:'Silver Lakes — via Mount Townsend',loc:'Buckhorn Wilderness · rain shadow',
+   lat:47.8500,lng:-123.0450,dist:11,gain:3400,drive:'~2.5 h',
+   aqi:{v:18,cat:'Good',area:'Bremerton area'},
+   facts:[['Permit','Free self-issue — no quota'],['Fishing','Brook trout in both Silver Lakes'],['Camp','Silver Lakes basin · Camp Windy en route'],['Trailhead','Mount Townsend upper TH — good gravel']],
+   why:'Marmot Pass’s quieter neighbor: switchback up Mount Townsend’s wildflower face, then drop over Dirty Face Ridge to two trout lakes most day-hikers never see. Same verified rain-shadow air, no permit game.',
+   notes:[['','Tag the 6,280 ft summit on the way — Puget Sound to Olympus in one turn'],['','The 800 ft drop to the lakes gets re-climbed on the way out'],['','Stove only — burn ban in effect']]},
+  {id:'tubal',rank:6,cls:'go',img:IMG.tubal,credit:'USFS PNW, public domain',
+   name:'Buckhorn Lake — via Tubal Cain Mine',loc:'Buckhorn Wilderness · Upper Dungeness',
+   lat:47.8850,lng:-123.0600,dist:8.6,gain:2200,drive:'~2.75 h',
+   aqi:{v:22,cat:'Good',area:'Port Townsend'},
+   facts:[['Permit','Free self-issue at the trailhead'],['Fishing','Skip it — small tarn, fragile shoreline'],['Camp','Tubal Cain camp at 3.2 mi · Buckhorn Lake at 4.3'],['Trailhead','FR 2870 — long but decent gravel']],
+   why:'History with your miles: rhododendron tunnels to a copper mine’s collapsed workings, a side canyon holding B-17 wreckage from 1952, and a quiet lake camp under Buckhorn Mountain — the driest corner of the Olympics.',
+   notes:[['','Tull Canyon side trail (0.6 mi) reaches the bomber crash site'],['warn','Mine adits are unstable — look, don’t enter'],['','Stove only — burn ban in effect']]},
+  {id:'thirdbeach',rank:7,cls:'permit',img:IMG.thirdbeach,credit:'Ron Clausen, CC BY-SA 4.0',
+   name:'Toleak Point — via Third Beach',loc:'South Olympic coast · La Push',
+   lat:47.8560,lng:-124.5560,dist:12.2,gain:1100,drive:'~3.75 h',
+   aqi:{v:10,cat:'Good',area:'Neah Bay (Makah)'},
+   facts:[['Permit','Olympic NP wilderness permit · bear canister required'],['Fishing','Surf perch if you pack a rod — tidepools regardless'],['Camp','Toleak Point & Strawberry Point, above the tideline'],['Trailhead','Third Beach — paved to the lot']],
+   why:'The wilder coast: sea stacks off Giants Graveyard, eagles working the surf line, rope-and-ladder headland scrambles between beaches. The same fire-proof marine air as Ozette, forty-five minutes closer.',
+   notes:[['warn','Two headland crossings are tide-gated — carry the table and a headlamp'],['','Ropes and sand ladders over Taylor Point — fun, not hard'],['','Canister mandatory; the raccoons here are organized']]},
+  {id:'margaret',rank:8,cls:'permit',img:IMG.margaret,credit:'Ben Moore',
+   name:'Mount Margaret Backcountry',loc:'Mount St. Helens · Norway Pass',
+   lat:46.3052,lng:-122.0826,dist:13,gain:2600,drive:'3–3.5 h',
+   aqi:{v:30,cat:'Good',area:'Yacolt'},
+   facts:[['Permit','Reservable backcountry permit on recreation.gov'],['Fishing','Some blast-zone lakes hold recovering fish'],['Camp','Designated sites: Grizzly, Obscurity, Shovel, Boot'],['Trailhead','Norway Pass — mostly paved, some settling']],
+   why:'Unlike anything else here — ridgeline camping in the 1980 blast zone over Spirit Lake, with St. Helens, Rainier and Adams stacked around you. West-side air reads 30 Good and the forecast holds.',
+   notes:[['','AirNow: 30 now · forecast Good both days'],['','Very exposed — little shade or shelter, carry water'],['','Permits are limited and specific to each lake site']]},
+  {id:'blanca',rank:9,cls:'go',img:IMG.blanca,credit:'Icelover95, CC BY-SA 4.0',
+   name:'Blanca Lake',loc:'Henry M. Jackson Wilderness · Index',
+   lat:47.9430,lng:-121.3230,dist:7.5,gain:3300,drive:'~2 h',
+   aqi:{v:53,cat:'Moderate',area:'Darrington'},
+   facts:[['Permit','Free self-issue at the trailhead'],['Fishing','No — glacial flour keeps it barren'],['Camp','A handful of sites near the outlet · no fires'],['Trailhead','FR 63 — potholed but passable']],
+   why:'The most improbable color in the Cascades — an opaque turquoise basin fed by the Columbia Glacier. Brutal grade in, instant payoff. Reads 53 this afternoon; forecasts 44 Good for both hike days.',
+   notes:[['warn','AirNow: 53 Moderate now → 44 Good Sat–Sun — confirm the layer before driving'],['','2,700 ft up, then 600 down to the water — remember the exit climb'],['','Small camp footprint — arrive early, tread light']]},
+  {id:'snowgem',rank:10,cls:'go',img:IMG.snowgem,credit:'Buidhe, CC BY-SA 4.0',
+   name:'Gem Lake — past Snow Lake',loc:'Alpine Lakes · Snoqualmie Pass',
+   lat:47.4560,lng:-121.4630,dist:10,gain:2800,drive:'~1 h',
+   aqi:{v:44,cat:'Good',area:'K-P foothills, forecast'},
+   facts:[['Permit','Free self-issue at the trailhead'],['Fishing','Trout in both Snow and Gem'],['Camp','Designated sites at Gem — Snow Lake camping is restricted'],['Trailhead','Alpental lot — paved, huge, still fills']],
+   why:'The shortest drive on the list. Push one rocky mile past Snow Lake’s day-hike crowds and Gem is a different world — granite bowl, quiet water, Chair Peak alpenglow. Forecast 44 Good both days.',
+   notes:[['','Saturday trailhead chaos is real — start at dawn or go Sunday'],['','The Snow→Gem mile is slower than it looks'],['','Stove only in the Alpine Lakes high country']]},
+  {id:'gothic',rank:11,cls:'go',img:IMG.gothic,credit:'Abhinaba Basu, CC BY 2.0',
+   name:'Gothic Basin — Foggy Lake',loc:'Mountain Loop Highway · Barlow Pass',
+   lat:48.0210,lng:-121.3900,dist:9.2,gain:2840,drive:'~1.75 h',
+   aqi:{v:53,cat:'Moderate',area:'Darrington'},
+   facts:[['Permit','None — NW Forest Pass to park'],['Fishing','Foggy holds a few small trout'],['Camp','Slab sites around the basin — durable rock everywhere'],['Trailhead','Barlow Pass — walk the old road 1 mi to Weden Creek']],
+   why:'A granite moonscape carved by ice — polished slabs, tarns, Del Campo Peak over Foggy Lake. The trail earns it: steep, rough, occasionally hands-on. 53 now, 44 Good on the weekend forecast.',
+   notes:[['warn','AirNow: 53 → 44 Good Sat — Darrington monitor, check morning-of'],['','Snow lingers on the upper slabs — routefind patiently'],['','The creek crossings before the basin run slick — poles help']]},
+  {id:'goatlake',rank:12,cls:'go',img:IMG.goatlake,credit:'brewbooks, CC BY-SA 2.0',
+   name:'Goat Lake — Elliot Creek',loc:'Henry M. Jackson Wilderness · Mountain Loop',
+   lat:48.0610,lng:-121.3050,dist:10.4,gain:1400,drive:'~2 h',
+   aqi:{v:53,cat:'Moderate',area:'Darrington'},
+   facts:[['Permit','Free self-issue at the trailhead'],['Fishing','Yes — cutthroat cruise the outlet'],['Camp','Designated sites above the north shore'],['Trailhead','Elliot Creek — last miles washboard gravel']],
+   why:'The gentle one: an old mining valley, a waterfall at the inlet, Cadet Peak walling the far shore. Half the gain of anything comparable — first-overnight friendly, with air trending Good by Saturday.',
+   notes:[['','Loop it — old railroad grade up, creek trail back'],['','Busy Saturdays; sites go by early afternoon'],['','AirNow: 53 → 44 Good forecast, same as the rest of the Loop']]},
+  {id:'necklace',rank:13,cls:'go',img:IMG.necklace,credit:'Martin Criminale, CC BY-SA 2.0',
+   name:'Necklace Valley — Jade Lake',loc:'Alpine Lakes · Foss River',
+   lat:47.5780,lng:-121.2830,dist:18,gain:3100,drive:'~1.75 h',
+   aqi:{v:44,cat:'Good',area:'K-P foothills, forecast'},
+   facts:[['Permit','Free self-issue at the trailhead'],['Fishing','Small trout in Jade, Emerald and Opal'],['Camp','Sites along the lake chain · 1950s shelter at Jade'],['Trailhead','Foss River Rd — gravel, fine for cars']],
+   why:'The earn-it pick: five easy river miles, then 2,600 ft in two. The reward is a chain of jade-green lakes in a hanging valley that feels three days deeper in than it is. Forecast Good both days.',
+   notes:[['','Strong-party mileage — start early, the climb is honest'],['','Mosquitoes hold on into August — bring a headnet'],['','Stove only; camp on durable ground']]},
+  {id:'summerland',rank:14,cls:'permit',img:IMG.summerland,credit:'Abhinaba Basu, CC BY 2.0',
+   name:'Summerland — Fryingpan Creek',loc:'Mount Rainier NP · Sunrise side',
+   lat:46.8980,lng:-121.5960,dist:8.4,gain:2100,drive:'~2.5 h',
+   aqi:{v:51,cat:'Moderate',area:'East K-P Cascades'},
+   facts:[['Permit','MRNP wilderness permit — recreation.gov or walk-up at White River'],['Fishing','No — meadow creek country'],['Camp','Designated Summerland camp · stone group shelter'],['Trailhead','Fryingpan Creek — paved to the lot']],
+   why:'Rainier’s classic high camp: Little Tahoma filling the sky, goats on the talus, marmots in the lupine. Dawn push to Panhandle Gap if legs allow. 51 now, 44 Good forecast for the weekend.',
+   notes:[['warn','The permit is the crux — check walk-up space at the White River WIC'],['','AirNow: 51 → 44 Good Sat–Sun'],['','The Panhandle Gap snowfield lingers — careful early']]},
+  {id:'spray',rank:15,cls:'permit',img:IMG.spray,credit:'brewbooks, CC BY-SA 2.0',
+   name:'Spray Park — Eagle’s Roost',loc:'Mount Rainier NP · Mowich Lake',
+   lat:46.9470,lng:-121.8470,dist:7,gain:1500,drive:'~2.5 h',
+   aqi:{v:51,cat:'Moderate',area:'East K-P Cascades'},
+   facts:[['Permit','MRNP wilderness permit — Mowich walk-up possible'],['Fishing','No'],['Camp','Eagle’s Roost below the park · Mowich Lake camp as fallback'],['Trailhead','Mowich Lake — 17 mi of washboard gravel']],
+   why:'Wildflower megabloom country on Rainier’s quiet northwest corner — Spray Falls on the way in, avalanche lilies to the horizon, the mountain close enough to touch. 51 now, forecast Good.',
+   notes:[['','Camp at Eagle’s Roost, wander the park at golden hour'],['','The Mowich road punishes low-clearance cars — allow time'],['','AirNow: 51 → 44 Good Sat–Sun']]},
+  {id:'goat',rank:16,cls:'smoke',img:IMG.goat,credit:'Will Dole',
+   name:'Snowgrass Flat & Goat Lake Loop',loc:'Goat Rocks Wilderness · Packwood',
+   lat:46.4640,lng:-121.5189,dist:12.4,gain:2700,drive:'~4 h',
+   aqi:{v:91,cat:'Moderate',area:'Yakima side'},
+   facts:[['Permit','Free self-issue at the trailhead'],['Fishing','Limited — Goat Lake is high and often snow-fed'],['Camp','Many sites around the loop; Goat Lake is the classic'],['Trailhead','Snowgrass #96 — 13 mi bumpy gravel off FR 21']],
+   why:'Still the most spectacular terrain on the list — but it fails the air test today: 51 Moderate on the Packwood side, 91 toward Yakima, with the Skyo fire smoking the Cowlitz. Onshore winds Saturday may clear it; trust the map, not hope.',
+   notes:[['warn','AirNow Aug 15: Packwood side 51 · Yakima 91 — Moderate, trending better Sat'],['','If the smoke layer shows green Saturday morning, this jumps to #2'],['','Snowfields can linger on the high traverse — check WTA reports']]},
+  {id:'ingalls',rank:17,cls:'smoke',img:IMG.ingalls,credit:'brewbooks, CC BY-SA 2.0',
+   name:'Lake Ingalls — Headlight Basin',loc:'Alpine Lakes · Teanaway',
+   lat:47.4620,lng:-120.9430,dist:9,gain:2600,drive:'~2.5 h',
+   aqi:{v:105,cat:'Unhealthy for Sensitive Groups',area:'Ellensburg (nearest)'},
+   facts:[['Permit','Free self-issue at the trailhead'],['Fishing','Not the point — this is goat-and-granite country'],['Camp','Headlight Basin only — camping is banned at the lake itself'],['Trailhead','Esmeralda Basin — Teanaway Rd, last 10 mi gravel']],
+   why:'The one you asked about: Mount Stuart mirrored in a granite bowl with mountain goats working the rim. This weekend it sits in the smoke — Ellensburg reads 105 USG now and the zone forecasts USG Saturday, Moderate Sunday. If it clears, it clears Sunday.',
+   notes:[['warn','AirNow: 105 USG now · USG Sat · Moderate Sun — Sunday→Monday is the play'],['','No camping at the lake — sites are in Headlight Basin below the pass'],['','Goats want your salt: stash packs and pee on rocks, not plants']]},
+  {id:'tuckrobin',rank:18,cls:'smoke',img:IMG.tuckrobin,credit:'M. Tharp / USFS, public domain',
+   name:'Tuck & Robin Lakes',loc:'Alpine Lakes · Salmon La Sac',
+   lat:47.5330,lng:-121.0680,dist:14,gain:3000,drive:'~2.75 h',
+   aqi:{v:105,cat:'Unhealthy for Sensitive Groups',area:'Ellensburg (nearest)'},
+   facts:[['Permit','Free self-issue — no Enchantments lottery here'],['Fishing','Yes — Tuck and both Robins hold trout'],['Camp','Granite benches at Robin Lakes · Tuck is tighter'],['Trailhead','Tucquala Meadows — slow, rough Cle Elum River road']],
+   why:'The “little Enchantments” without the lottery: granite domes, twin lakes, Mount Daniel filling the west. Same smoke story as Ingalls — and the Three Queens fire burns one drainage west. On a clear weekend this is a top-five trip; this is not yet that weekend.',
+   notes:[['warn','Three Queens fire is just west in the Kachess drainage — check closures'],['warn','AirNow: USG Sat · Moderate Sun (Leavenworth zone)'],['','The Tuck→Robin pitch is a steep cairned scramble — slow with overnight packs']]},
+  {id:'peggys',rank:19,cls:'smoke',img:IMG.peggys,credit:'Walter Siegmund, CC BY 2.5',
+   name:'Peggys Pond — Cathedral Rock',loc:'Alpine Lakes · Salmon La Sac',
+   lat:47.5460,lng:-121.1830,dist:10.5,gain:2400,drive:'~2.75 h',
+   aqi:{v:105,cat:'Unhealthy for Sensitive Groups',area:'Ellensburg (nearest)'},
+   facts:[['Permit','Free self-issue at the trailhead'],['Fishing','Small trout cruise the pond'],['Camp','Heather benches by the pond — use existing hardened sites'],['Trailhead','Tucquala Meadows — same rough road as Tuck & Robin']],
+   why:'A tarn tucked under Cathedral Rock’s spire with Mount Daniel’s glaciers across the cirque — big scenery for moderate effort, and the calmest camp of the Teanaway three. Same east-slope smoke; watch Sunday.',
+   notes:[['warn','Same USG-Saturday forecast — Sunday looks better on every model'],['','The final traverse crosses a steep gully — steady feet with a pack'],['','Stove only; fragile heather — camp where others already have']]}
+];
+const FIRES=[
+  {name:'Skyo fire',lat:46.61,lng:-121.75,note:'Smoke in the Cowlitz valley near Packwood.'},
+  {name:'Little Giant fire',lat:47.94,lng:-120.87,note:'122,401 ac · 2% · smoke over the Chelan side.'},
+  {name:'Bear Gulch fire',lat:47.50,lng:-123.21,note:'Closed the Staircase area (SE Olympics).'},
+  {name:'Sourdough fire',lat:48.04,lng:-123.79,note:'Aurora Ridge / N Fk Sol Duc closures.'},
+  {name:'Mount Tom Creek fire',lat:47.84,lng:-123.82,note:'Remote west-side ONP burn near Olympus.'},
+  {name:'Three Queens fire',lat:47.35,lng:-121.28,note:'Central Cascades, Kachess area.'},
+  {name:'Luna fire',lat:48.85,lng:-121.28,note:'North Cascades.'},
+  {name:'Border 2 fire',lat:48.95,lng:-121.45,note:'North Cascades / Whatcom.'}
+];
+const ICO={
+  dist:'<svg viewBox="0 0 24 24"><path d="M4 20 L10 4 L14 14 L20 20 M10 4 L7 20"/></svg>',
+  gain:'<svg viewBox="0 0 24 24"><path d="M3 18 L9 8 L13 13 L21 4"/><path d="M21 9 V4 H16"/></svg>',
+  drive:'<svg viewBox="0 0 24 24"><path d="M5 16 h14 M6 16 l1.5-5 h9 L18 16 M4 16 v2 M20 16 v2"/><circle cx="8" cy="16.5" r="1.2"/><circle cx="16" cy="16.5" r="1.2"/></svg>',
+  air:'<svg viewBox="0 0 24 24"><path d="M3 8h8.5a2.5 2.5 0 1 0-2.4-3.2M3 12h13.5a2.5 2.5 0 1 1-2.4 3.2M3 16h7a2 2 0 1 1-1.9 2.6"/></svg>',
+  chev:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'
+};
+/* real trail routes: [lng,lat,ele_m] sampled along the OSM path — injected by pipeline */
+const ROUTES=/*__ROUTES__*/{"margaret":{"pts":[[-122.08388,46.30676,1121],[-122.08716,46.30667,1116],[-122.08739,46.3058,1168],[-122.08854,46.30498,1208],[-122.08912,46.30365,1200],[-122.08907,46.30291,1199],[-122.0898,46.30226,1225],[-122.08978,46.30302,1233],[-122.09035,46.30364,1265],[-122.09006,46.30404,1265],[-122.09027,46.30457,1279],[-122.09083,46.304,1265],[-122.09125,46.30421,1292],[-122.09231,46.30408,1294],[-122.09278,46.30308,1304],[-122.09317,46.30334,1324],[-122.09402,46.30297,1332],[-122.09338,46.30417,1345],[-122.09356,46.30495,1345],[-122.09683,46.30546,1334],[-122.0976,46.30474,1369],[-122.09837,46.3054,1344],[-122.09983,46.30565,1373],[-122.10022,46.30644,1379],[-122.10315,46.30823,1379],[-122.10515,46.31043,1379],[-122.10636,46.3105,1378],[-122.10635,46.31108,1387],[-122.10779,46.31272,1434],[-122.1072,46.31379,1457],[-122.10586,46.31421,1500],[-122.10317,46.31418,1479],[-122.10237,46.31378,1448],[-122.10113,46.31394,1454],[-122.10383,46.31531,1508],[-122.10793,46.31525,1546],[-122.10892,46.31681,1537],[-122.11312,46.31815,1573],[-122.1152,46.31752,1626],[-122.11643,46.31596,1644],[-122.11753,46.31545,1662],[-122.11967,46.31507,1673],[-122.12195,46.31399,1653],[-122.12201,46.31497,1663],[-122.12157,46.31532,1665],[-122.12289,46.31521,1687],[-122.12341,46.31558,1708],[-122.12435,46.31509,1713],[-122.12494,46.31517,1713],[-122.12543,46.31544,1693],[-122.12663,46.31776,1725],[-122.12717,46.31757,1734],[-122.12883,46.31772,1699],[-122.12982,46.31706,1698],[-122.12967,46.31794,1671],[-122.12811,46.31953,1656],[-122.12825,46.32056,1635],[-122.12785,46.32113,1638],[-122.12876,46.32237,1650],[-122.12923,46.32239,1625],[-122.1294,46.32295,1666],[-122.13013,46.32343,1690],[-122.13023,46.32391,1690]],"km":8.21,"gain_m":859,"min_m":1116,"max_m":1734},"spray":{"pts":[[-121.86325,46.93263,1507],[-121.86325,46.93214,1508],[-121.86262,46.93178,1508],[-121.863,46.93156,1490],[-121.86271,46.92989,1485],[-121.86355,46.92733,1476],[-121.86305,46.92734,1488],[-121.86267,46.92636,1472],[-121.85909,46.92484,1459],[-121.85856,46.92252,1471],[-121.85663,46.91987,1474],[-121.85688,46.9189,1440],[-121.8562,46.91824,1452],[-121.85633,46.91731,1471],[-121.85543,46.91685,1485],[-121.85166,46.91617,1555],[-121.84996,46.91645,1543],[-121.84866,46.91587,1556],[-121.84496,46.91611,1535],[-121.84531,46.91633,1541],[-121.84477,46.91645,1535],[-121.84522,46.91674,1598],[-121.84474,46.91686,1585],[-121.84519,46.91705,1598],[-121.84453,46.91712,1585],[-121.845,46.91733,1585],[-121.84443,46.91754,1630],[-121.84477,46.91791,1630],[-121.84602,46.91812,1660],[-121.84454,46.91867,1676],[-121.84146,46.91917,1693],[-121.84059,46.91887,1668],[-121.83897,46.91916,1689],[-121.83859,46.91948,1711],[-121.83875,46.91991,1711],[-121.83757,46.92017,1734],[-121.83795,46.92125,1741],[-121.83762,46.92202,1749],[-121.83518,46.92213,1759],[-121.83392,46.92249,1790],[-121.8331,46.92228,1786],[-121.83214,46.92126,1794],[-121.83091,46.92097,1805],[-121.82876,46.91985,1817]],"km":5.37,"gain_m":499,"min_m":1440,"max_m":1817},"grand":{"pts":[[-123.38202,47.91849,1890],[-123.38218,47.91827,1867],[-123.37927,47.91718,1865],[-123.37829,47.91539,1905],[-123.37637,47.91367,1928],[-123.37467,47.91268,1924],[-123.37483,47.91086,1931],[-123.37559,47.91037,1902],[-123.37542,47.90866,1874],[-123.37344,47.90675,1898],[-123.37172,47.90392,1892],[-123.37019,47.90259,1919],[-123.36634,47.90031,1971],[-123.36433,47.90081,1951],[-123.36162,47.90075,1900],[-123.35834,47.9002,1887],[-123.35549,47.90061,1838],[-123.35572,47.90037,1838],[-123.35533,47.90028,1838],[-123.3557,47.89992,1801],[-123.35439,47.89937,1790],[-123.35421,47.89902,1745],[-123.3548,47.8988,1745],[-123.35443,47.89842,1745],[-123.35479,47.89827,1697],[-123.35417,47.89793,1697],[-123.35444,47.8972,1658],[-123.35418,47.89679,1658],[-123.3537,47.89662,1644],[-123.35284,47.8975,1672],[-123.3515,47.89775,1625],[-123.35015,47.89669,1586],[-123.34911,47.89627,1569],[-123.34994,47.89596,1565],[-123.3496,47.89491,1553],[-123.3484,47.89445,1531],[-123.34786,47.89338,1539],[-123.34808,47.89244,1538],[-123.34963,47.89113,1548],[-123.34986,47.89037,1519],[-123.34915,47.89062,1503],[-123.34898,47.89041,1503],[-123.34765,47.89101,1509],[-123.34798,47.89038,1483],[-123.34695,47.88979,1453],[-123.34616,47.88976,1446],[-123.34695,47.88979,1453],[-123.34798,47.89038,1483],[-123.34765,47.89101,1509],[-123.34898,47.89041,1503],[-123.34915,47.89062,1503],[-123.34964,47.89044,1519],[-123.35055,47.88869,1522],[-123.34967,47.8873,1531],[-123.34982,47.88657,1542],[-123.35137,47.88435,1551],[-123.35135,47.8837,1553],[-123.35094,47.88343,1553],[-123.35135,47.8837,1553],[-123.35206,47.88266,1557],[-123.35288,47.88214,1561],[-123.3536,47.88195,1577],[-123.35394,47.88218,1577],[-123.35468,47.88214,1590],[-123.35763,47.87973,1648],[-123.35774,47.8789,1651],[-123.35897,47.87826,1649],[-123.35747,47.87737,1643]],"km":8.45,"gain_m":436,"min_m":1446,"max_m":1971},"royal":{"pts":[[-123.15491,47.8456,966],[-123.1534,47.84784,956],[-123.1535,47.85047,939],[-123.15251,47.85119,928],[-123.15228,47.85238,919],[-123.15219,47.85398,913],[-123.15256,47.85452,934],[-123.15262,47.85596,927],[-123.15231,47.85912,895],[-123.15107,47.86182,876],[-123.15191,47.86475,884],[-123.15166,47.86627,860],[-123.15201,47.86728,874],[-123.15061,47.86905,847],[-123.15122,47.86948,878],[-123.153,47.86986,881],[-123.15394,47.86972,888],[-123.15543,47.87036,923],[-123.15821,47.86987,919],[-123.15989,47.86993,926],[-123.1653,47.87199,963],[-123.16729,47.8736,1006],[-123.16874,47.8739,994],[-123.16948,47.87463,1021],[-123.17201,47.87427,1018],[-123.17346,47.87433,1029],[-123.17448,47.87397,1022],[-123.17678,47.87445,1053],[-123.18244,47.87295,1063],[-123.18367,47.87303,1073],[-123.1856,47.87268,1099],[-123.18804,47.87151,1088],[-123.18927,47.87035,1113],[-123.18908,47.86916,1100],[-123.18979,47.86829,1092],[-123.19131,47.8669,1104],[-123.19237,47.8665,1108],[-123.1942,47.86476,1147],[-123.19569,47.86441,1147],[-123.19745,47.86302,1152],[-123.19858,47.86164,1138],[-123.20045,47.86159,1170],[-123.2021,47.86062,1216],[-123.20383,47.86006,1249],[-123.20472,47.8592,1239],[-123.2071,47.85833,1285],[-123.21054,47.85653,1314],[-123.21089,47.85672,1363],[-123.21228,47.85611,1369],[-123.21271,47.85533,1379],[-123.21458,47.85397,1409],[-123.21456,47.85348,1409],[-123.21483,47.85361,1409],[-123.21477,47.85225,1400],[-123.21577,47.85059,1417],[-123.21533,47.84891,1409],[-123.21617,47.84805,1420],[-123.21588,47.84708,1415],[-123.21497,47.84656,1408],[-123.21502,47.84605,1415],[-123.2142,47.84494,1434],[-123.21387,47.84274,1437],[-123.21191,47.84039,1442],[-123.21028,47.83715,1443],[-123.2105,47.8367,1443],[-123.21015,47.83572,1482],[-123.21207,47.83557,1496],[-123.2113,47.83431,1521],[-123.21195,47.83362,1549],[-123.21082,47.83291,1563],[-123.21034,47.83219,1560]],"km":11.6,"gain_m":870,"min_m":847,"max_m":1563},"marmot":{"pts":[[-123.04118,47.82795,795],[-123.0426,47.82837,841],[-123.04406,47.8283,804],[-123.04527,47.82858,859],[-123.04691,47.82814,829],[-123.05125,47.82898,876],[-123.05586,47.82799,912],[-123.05617,47.82754,912],[-123.05872,47.82694,921],[-123.06292,47.827,953],[-123.06415,47.82645,935],[-123.06635,47.82628,970],[-123.06949,47.8265,985],[-123.07059,47.82685,1017],[-123.07009,47.82699,1017],[-123.07139,47.82736,1012],[-123.0769,47.82794,1105],[-123.08048,47.82772,1137],[-123.08273,47.82791,1166],[-123.08343,47.8273,1168],[-123.08472,47.82691,1177],[-123.08617,47.82701,1198],[-123.08726,47.82597,1212],[-123.08723,47.82563,1207],[-123.08796,47.82518,1221],[-123.08902,47.82518,1228],[-123.09065,47.82618,1272],[-123.09189,47.82572,1291],[-123.09404,47.82424,1323],[-123.09714,47.82317,1347],[-123.09861,47.8231,1380],[-123.10258,47.82206,1454],[-123.10337,47.82162,1427],[-123.11215,47.82099,1561],[-123.11487,47.82031,1564],[-123.12086,47.81803,1654],[-123.12284,47.81769,1689],[-123.12285,47.81721,1655],[-123.12539,47.81744,1682],[-123.12644,47.81785,1707],[-123.12811,47.8179,1720],[-123.12912,47.81828,1728],[-123.12951,47.81764,1770],[-123.12927,47.81693,1764],[-123.12972,47.81716,1764],[-123.12988,47.81676,1764],[-123.12998,47.81715,1764],[-123.1305,47.81667,1781],[-123.13046,47.8173,1781],[-123.13104,47.81821,1791],[-123.13191,47.81833,1851],[-123.13344,47.81803,1797]],"km":8.31,"gain_m":1218,"min_m":795,"max_m":1851},"blanca":{"pts":[[-121.31249,47.91528,608],[-121.31273,47.91564,613],[-121.31436,47.91631,639],[-121.31478,47.91704,641],[-121.3153,47.91658,668],[-121.31542,47.9158,677],[-121.31568,47.91632,668],[-121.31616,47.91467,700],[-121.31685,47.91411,702],[-121.31726,47.9147,726],[-121.31794,47.91452,744],[-121.31812,47.91527,751],[-121.31907,47.91488,757],[-121.31962,47.9158,806],[-121.32009,47.91545,834],[-121.32005,47.91617,868],[-121.32132,47.91537,856],[-121.32081,47.91681,904],[-121.32157,47.91643,897],[-121.3209,47.91826,970],[-121.32231,47.91742,966],[-121.32197,47.91824,1005],[-121.32282,47.9177,1032],[-121.32258,47.91842,1059],[-121.32362,47.91799,1033],[-121.32333,47.91877,1059],[-121.32429,47.91861,1069],[-121.32478,47.92149,1149],[-121.32553,47.92094,1164],[-121.32558,47.92136,1164],[-121.32616,47.92171,1209],[-121.32629,47.923,1227],[-121.32687,47.9224,1212],[-121.32699,47.92304,1250],[-121.3278,47.92311,1253],[-121.32884,47.92383,1288],[-121.32914,47.92467,1299],[-121.32963,47.92445,1309],[-121.33104,47.92493,1316],[-121.33599,47.92472,1396],[-121.33821,47.92533,1417],[-121.33902,47.92723,1403],[-121.33832,47.92756,1389],[-121.33817,47.92803,1389],[-121.33836,47.92842,1413],[-121.3399,47.9292,1369],[-121.33991,47.93149,1329],[-121.3406,47.93058,1286],[-121.34072,47.93242,1269],[-121.34114,47.93327,1261],[-121.34235,47.93411,1238],[-121.34318,47.93426,1217],[-121.34238,47.93464,1208]],"km":6.04,"gain_m":906,"min_m":608,"max_m":1417},"goat":{"pts":[[-121.51767,46.46521,1460],[-121.51968,46.46515,1460],[-121.5216,46.46425,1442],[-121.52281,46.46403,1431],[-121.52442,46.46478,1438],[-121.52524,46.46593,1443],[-121.52751,46.46695,1437],[-121.52706,46.46737,1445],[-121.52527,46.46798,1477],[-121.52323,46.4682,1492],[-121.52079,46.46806,1522],[-121.51924,46.46871,1545],[-121.51816,46.46957,1556],[-121.5165,46.47189,1605],[-121.51643,46.47626,1678],[-121.51222,46.47819,1720],[-121.51026,46.47994,1749],[-121.51024,46.48039,1769],[-121.51092,46.48079,1774],[-121.51105,46.48122,1796],[-121.5092,46.48336,1809],[-121.50993,46.48407,1809],[-121.50946,46.48455,1814],[-121.50988,46.48496,1814],[-121.51063,46.48857,1763],[-121.51015,46.48962,1746],[-121.51035,46.49038,1746],[-121.50996,46.49093,1775],[-121.50878,46.49088,1788],[-121.5077,46.49116,1795],[-121.50726,46.49237,1810],[-121.50492,46.49483,1810],[-121.5046,46.4956,1812],[-121.50543,46.49923,1768],[-121.50399,46.50094,1810],[-121.50428,46.50348,1792],[-121.50029,46.50709,1815],[-121.50027,46.5099,1821],[-121.49946,46.51272,1943],[-121.4984,46.51347,1939],[-121.49812,46.51441,1959],[-121.49726,46.51404,1951],[-121.49711,46.51315,1953],[-121.49658,46.5142,1999],[-121.49654,46.51553,2030]],"km":8.07,"gain_m":747,"min_m":1431,"max_m":2030},"ingalls":{"pts":[[-120.93811,47.44057,1379],[-120.93826,47.44234,1422],[-120.93689,47.44172,1431],[-120.93734,47.44341,1479],[-120.93805,47.44365,1469],[-120.93806,47.44443,1485],[-120.93762,47.4445,1485],[-120.9366,47.444,1497],[-120.93651,47.44487,1502],[-120.93617,47.4445,1502],[-120.93587,47.44487,1502],[-120.93528,47.44494,1521],[-120.93535,47.44423,1521],[-120.93445,47.44442,1538],[-120.93408,47.44402,1563],[-120.93455,47.44363,1547],[-120.93413,47.44301,1575],[-120.93361,47.44289,1575],[-120.9323,47.44474,1602],[-120.9317,47.44416,1602],[-120.93169,47.44444,1602],[-120.93129,47.44424,1625],[-120.93037,47.44499,1637],[-120.93077,47.44597,1679],[-120.93054,47.44631,1679],[-120.93114,47.44673,1718],[-120.93278,47.44694,1694],[-120.93342,47.44729,1661],[-120.93392,47.44888,1696],[-120.93389,47.44965,1710],[-120.93344,47.45015,1751],[-120.93513,47.45108,1736],[-120.93575,47.45262,1768],[-120.93502,47.45419,1804],[-120.93595,47.45499,1782],[-120.93612,47.45563,1823],[-120.93584,47.45553,1823],[-120.93534,47.45597,1845],[-120.93502,47.45551,1825],[-120.93394,47.45521,1864],[-120.93439,47.4558,1845],[-120.93367,47.45569,1864],[-120.93451,47.45687,1888],[-120.93409,47.45796,1933],[-120.93336,47.45732,1906],[-120.93347,47.45845,1971],[-120.93537,47.45934,1952],[-120.93511,47.45956,1952],[-120.93562,47.45985,1952],[-120.93573,47.46048,1931],[-120.93729,47.46203,1916],[-120.93723,47.46277,1900],[-120.93835,47.46358,1886],[-120.93843,47.46425,1877],[-120.93927,47.46475,1890],[-120.93927,47.46585,1908],[-120.94011,47.46661,1932],[-120.94066,47.46657,1932],[-120.93965,47.46722,1943],[-120.93959,47.46776,1974],[-120.94059,47.46839,1993],[-120.93998,47.46896,1972],[-120.9409,47.4697,2015],[-120.93927,47.47141,2010]],"km":6.49,"gain_m":937,"min_m":1379,"max_m":2015},"tuckrobin":{"pts":[[-121.10039,47.54772,1079],[-121.10139,47.54816,1079],[-121.10303,47.54824,1080],[-121.10312,47.54915,1081],[-121.10393,47.54993,1077],[-121.10476,47.55161,1074],[-121.10484,47.55257,1103],[-121.10719,47.55484,1089],[-121.10747,47.55614,1107],[-121.10847,47.557,1093],[-121.10853,47.55752,1107],[-121.11083,47.55958,1109],[-121.11092,47.56023,1107],[-121.11312,47.56093,1098],[-121.11371,47.56213,1090],[-121.11556,47.56384,1081],[-121.11762,47.56759,1093],[-121.11907,47.56838,1096],[-121.12086,47.5703,1060],[-121.12123,47.57114,1090],[-121.12203,47.57162,1060],[-121.12219,47.5728,1099],[-121.12404,47.57405,1094],[-121.12485,47.57436,1109],[-121.12593,47.57435,1087],[-121.12921,47.57729,1092],[-121.13267,47.57859,1095],[-121.13375,47.57993,1102],[-121.13581,47.58124,1123],[-121.13605,47.58172,1135],[-121.13496,47.58169,1165],[-121.13562,47.58267,1178],[-121.13527,47.58292,1178],[-121.13421,47.58291,1183],[-121.13458,47.58344,1211],[-121.1342,47.58335,1211],[-121.13428,47.5837,1211],[-121.13374,47.58414,1220],[-121.13463,47.58474,1237],[-121.13466,47.5857,1265],[-121.13421,47.58612,1286],[-121.13446,47.58661,1286],[-121.13596,47.58739,1311],[-121.13644,47.58799,1316],[-121.13462,47.58812,1311],[-121.13302,47.58791,1338],[-121.13175,47.58737,1334],[-121.13036,47.58722,1372],[-121.12722,47.58586,1454],[-121.12779,47.58685,1472],[-121.12678,47.58681,1496],[-121.12574,47.58636,1507],[-121.12551,47.58674,1538],[-121.12456,47.58663,1525],[-121.12095,47.58825,1637],[-121.12,47.58777,1610],[-121.11884,47.58776,1610],[-121.11766,47.58718,1624],[-121.11692,47.58716,1629],[-121.11692,47.5867,1629],[-121.11582,47.58568,1732],[-121.11314,47.5851,1717],[-121.11267,47.58532,1717],[-121.10913,47.5853,1842],[-121.10644,47.58465,1898],[-121.10602,47.58423,1898],[-121.10515,47.58399,1900],[-121.10317,47.58537,1907],[-121.10245,47.58553,1887],[-121.10217,47.58658,1897]],"km":9.79,"gain_m":1058,"min_m":1060,"max_m":1907},"ozette":{"pts":[[-124.66889,48.15457,15],[-124.66944,48.15359,25],[-124.67121,48.15336,51],[-124.67172,48.15244,50],[-124.67217,48.15236,50],[-124.67597,48.15264,47],[-124.67792,48.15315,46],[-124.68064,48.15241,41],[-124.68749,48.1527,52],[-124.68916,48.15316,49],[-124.6928,48.1536,49],[-124.69331,48.15324,47],[-124.69513,48.15361,46],[-124.69686,48.15345,44],[-124.69959,48.1545,52],[-124.70412,48.15575,51],[-124.71122,48.1564,59],[-124.71325,48.15731,77],[-124.7153,48.15766,82],[-124.7179,48.15886,67],[-124.71871,48.1588,71],[-124.72076,48.15948,78],[-124.72326,48.1597,72],[-124.7244,48.16031,64],[-124.72667,48.16052,58],[-124.7295,48.15978,36],[-124.73054,48.16055,38],[-124.73149,48.16081,8],[-124.73252,48.1617,2],[-124.73168,48.16106,8],[-124.73153,48.16044,8],[-124.72967,48.1589,4],[-124.72551,48.15701,24],[-124.7247,48.15583,16],[-124.72311,48.15462,8],[-124.72155,48.15276,25],[-124.72053,48.15065,3],[-124.71983,48.14996,5],[-124.7204,48.14914,1],[-124.71881,48.14858,32],[-124.71798,48.14748,4],[-124.71748,48.14576,9],[-124.71739,48.14288,4],[-124.71258,48.13911,1],[-124.71077,48.13566,14],[-124.7109,48.13508,1],[-124.70938,48.13459,13],[-124.7073,48.13161,4],[-124.70712,48.13022,0],[-124.70834,48.12736,8],[-124.70768,48.12725,8],[-124.70904,48.1255,20],[-124.70644,48.1248,28],[-124.70904,48.1255,20],[-124.70768,48.12725,8],[-124.70659,48.12793,26],[-124.70362,48.13254,47],[-124.70023,48.13467,31],[-124.69803,48.13563,14],[-124.69648,48.13685,26],[-124.69518,48.13721,27],[-124.69055,48.13992,32],[-124.68921,48.14111,36],[-124.68796,48.14158,35],[-124.68543,48.14328,28],[-124.68486,48.14331,28],[-124.68457,48.14381,31],[-124.67953,48.14696,39],[-124.67413,48.14988,48],[-124.67311,48.15069,42],[-124.67211,48.151,49],[-124.67132,48.15165,60],[-124.67172,48.15244,50],[-124.67121,48.15336,51],[-124.66944,48.15359,25],[-124.66889,48.15457,15]],"km":15.36,"gain_m":333,"min_m":0,"max_m":82},"summerland":{"pts":[[-121.61106,46.89377,1212],[-121.61027,46.89286,1228],[-121.60927,46.89243,1231],[-121.61096,46.89143,1259],[-121.61205,46.89004,1259],[-121.61272,46.88809,1232],[-121.61232,46.88665,1217],[-121.61322,46.88414,1215],[-121.61423,46.88271,1232],[-121.61473,46.88092,1226],[-121.61666,46.87889,1238],[-121.61899,46.87754,1251],[-121.62042,46.87715,1274],[-121.62197,46.87717,1299],[-121.62423,46.87578,1309],[-121.62391,46.8732,1308],[-121.62534,46.87193,1328],[-121.62512,46.87057,1368],[-121.62621,46.87118,1353],[-121.62585,46.87055,1394],[-121.62605,46.86957,1395],[-121.6264,46.86983,1395],[-121.62633,46.87042,1394],[-121.62748,46.86943,1405],[-121.62909,46.86964,1405],[-121.63081,46.86894,1442],[-121.63474,46.86845,1486],[-121.64034,46.86878,1516],[-121.64474,46.87013,1559],[-121.65161,46.86983,1584],[-121.65184,46.86951,1592],[-121.6536,46.86992,1593],[-121.65381,46.8695,1593],[-121.65504,46.86988,1609],[-121.65647,46.86976,1618],[-121.6582,46.86942,1635],[-121.66088,46.86804,1679],[-121.659,46.86784,1682],[-121.66104,46.86698,1708],[-121.6595,46.86716,1732],[-121.66035,46.86668,1722],[-121.65998,46.86656,1782],[-121.66028,46.86602,1761],[-121.65962,46.86587,1782],[-121.65931,46.86545,1806],[-121.65851,46.86609,1805],[-121.65837,46.86596,1805]],"km":7.49,"gain_m":692,"min_m":1212,"max_m":1806},"townsend":{"pts":[[-123.00831,47.85809,907],[-123.01225,47.85963,888],[-123.0127,47.86004,918],[-123.01617,47.86104,904],[-123.01859,47.86044,881],[-123.01914,47.85931,887],[-123.01846,47.85815,889],[-123.02197,47.85841,940],[-123.02273,47.85884,941],[-123.02419,47.85856,952],[-123.02553,47.85874,951],[-123.02628,47.85858,957],[-123.02901,47.85905,982],[-123.03286,47.85769,1056],[-123.03478,47.85653,1028],[-123.03598,47.85614,1071],[-123.0382,47.85684,1106],[-123.03704,47.85691,1111],[-123.03842,47.85768,1132],[-123.03728,47.85756,1146],[-123.03905,47.85859,1163],[-123.03804,47.85863,1170],[-123.03571,47.85933,1215],[-123.03734,47.86002,1243],[-123.03898,47.86138,1277],[-123.04043,47.86097,1306],[-123.0428,47.86186,1354],[-123.05126,47.86072,1429],[-123.05301,47.85988,1441],[-123.05171,47.86075,1455],[-123.05297,47.86031,1482],[-123.05212,47.86107,1488],[-123.05416,47.86019,1509],[-123.05303,47.86131,1522],[-123.05481,47.86059,1538],[-123.05543,47.85972,1560],[-123.05541,47.86056,1572],[-123.05607,47.85821,1582],[-123.05672,47.85853,1629],[-123.05765,47.8578,1624],[-123.05772,47.85839,1656],[-123.05691,47.85954,1638],[-123.05802,47.85902,1656],[-123.05761,47.85972,1679],[-123.05835,47.85921,1713],[-123.05958,47.85894,1707],[-123.06062,47.858,1710],[-123.06164,47.85755,1743],[-123.0618,47.85706,1715],[-123.06193,47.85763,1733],[-123.06233,47.85742,1715],[-123.06296,47.85853,1718],[-123.06269,47.85366,1625],[-123.06312,47.85301,1631],[-123.06306,47.85413,1625],[-123.06404,47.85578,1608],[-123.06409,47.85408,1583],[-123.06473,47.8529,1555]],"km":9.03,"gain_m":977,"min_m":881,"max_m":1743},"necklace":{"pts":[[-121.30861,47.63001,509],[-121.31008,47.6274,519],[-121.31254,47.62624,555],[-121.31323,47.6263,555],[-121.31372,47.62682,559],[-121.31479,47.62597,579],[-121.3147,47.62488,582],[-121.31509,47.62476,607],[-121.31494,47.62399,612],[-121.31526,47.62382,623],[-121.31472,47.62311,630],[-121.31461,47.62017,645],[-121.31388,47.61954,634],[-121.31413,47.61875,620],[-121.3161,47.61705,651],[-121.31616,47.61496,719],[-121.31742,47.61242,751],[-121.3179,47.61346,809],[-121.31853,47.61261,823],[-121.31997,47.61207,817],[-121.31988,47.61235,817],[-121.32248,47.61235,850],[-121.32194,47.61283,880],[-121.32358,47.61262,919],[-121.32339,47.61283,919],[-121.32491,47.61281,927],[-121.3236,47.61335,983],[-121.32427,47.6135,1001],[-121.32639,47.6134,1018],[-121.32599,47.61363,1018],[-121.32793,47.61368,1043],[-121.3273,47.61411,1023],[-121.32916,47.61417,1157],[-121.33055,47.61334,1154],[-121.33055,47.61205,1122],[-121.33018,47.61181,1122],[-121.33096,47.61142,1145],[-121.33128,47.61068,1151],[-121.33162,47.61112,1145],[-121.33181,47.611,1166],[-121.33162,47.61015,1151],[-121.33224,47.61049,1178],[-121.33258,47.61115,1186],[-121.33304,47.61116,1186],[-121.33276,47.6107,1213],[-121.33299,47.61048,1213],[-121.33237,47.6097,1203],[-121.33128,47.60938,1178],[-121.33039,47.60836,1208],[-121.32975,47.60825,1214],[-121.32845,47.60686,1214],[-121.32766,47.60656,1220],[-121.32825,47.60543,1214],[-121.32747,47.6034,1247],[-121.3291,47.60106,1200],[-121.33035,47.60006,1200],[-121.33096,47.59866,1200],[-121.33063,47.59678,1244],[-121.32961,47.59563,1270],[-121.32923,47.59387,1278],[-121.32868,47.59352,1298],[-121.32793,47.59355,1321],[-121.327,47.59403,1329],[-121.32739,47.59422,1350],[-121.32705,47.59444,1350],[-121.32755,47.59485,1328],[-121.32716,47.59539,1365],[-121.3261,47.5953,1386],[-121.32411,47.59603,1396],[-121.32268,47.59457,1391],[-121.32306,47.59323,1436],[-121.321,47.59244,1483],[-121.31911,47.59228,1491],[-121.31878,47.59277,1424]],"km":9.05,"gain_m":1204,"min_m":509,"max_m":1491}}/*__ROUTES__*/;
+const FT=m=>Math.round(m*3.28084).toLocaleString();
+function routeProfile(rec,n){ // n elevations evenly spaced by distance along the route
+  const p=rec.pts,cum=[0];
+  for(let i=1;i<p.length;i++){const dx=(p[i][0]-p[i-1][0])*Math.cos(p[i][1]*.01745)*111320,
+    dy=(p[i][1]-p[i-1][1])*110540;cum.push(cum[i-1]+Math.hypot(dx,dy));}
+  const total=cum[cum.length-1],out=[];let j=0;
+  for(let k=0;k<n;k++){const t=total*k/(n-1);
+    while(j<cum.length-2&&cum[j+1]<t)j++;
+    const f=(t-cum[j])/Math.max(1,cum[j+1]-cum[j]);
+    out.push(p[j][2]+(p[j+1][2]-p[j][2])*Math.min(1,Math.max(0,f)));}
+  return out;}
+/* elevation sparkline — real profile when route data exists, stylized fallback otherwise */
+function elevSVG(o,w){w=w||78;const gain=typeof o==='number'?o:o.gain;const rec=typeof o==='object'&&ROUTES[o.id];
+  const uid='eg'+Math.random().toString(36).slice(2,7);let pts;
+  if(rec){const prof=routeProfile(rec,26),lo=Math.min(...prof),hi=Math.max(...prof);
+    const hmax=Math.max(7,Math.min(17,(hi-lo)/1000*17));
+    pts=prof.map((e,i)=>`${(i/(prof.length-1)*w).toFixed(1)},${(20-((e-lo)/Math.max(1,hi-lo))*hmax).toFixed(1)}`).join(' ');
+  }else{const h=Math.max(6,Math.min(17,gain/3200*17));const y=v=>(20-v).toFixed(1);const k=w/72,x=n=>(n*k).toFixed(1);
+    pts=`${x(0)},20 ${x(10)},${y(h*.34)} ${x(20)},${y(h*.7)} ${x(30)},${y(h)} ${x(42)},${y(h*.96)} ${x(52)},${y(h*.68)} ${x(62)},${y(h*.32)} ${x(72)},20`;}
+  const first=pts.split(' ')[0],last=pts.split(' ').pop();
+  return `<svg width="${w}" height="22" viewBox="0 0 ${w} 22" aria-hidden="true">
+    <defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2f5f0" stop-opacity=".22"/><stop offset="1" stop-color="#f2f5f0" stop-opacity="0"/>
+    </linearGradient></defs>
+    <polyline points="${first.split(',')[0]},20.5 ${pts} ${last.split(',')[0]},20.5" fill="url(#${uid})" stroke="none"/>
+    <polyline points="${pts}" fill="none" stroke="#f2f5f0" stroke-opacity=".55" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>`;}
+
+function statStrip(o,pad){
+  return `<div class="strip"${pad?' style="'+pad+'"':''}>
+    <span class="stat aqis" data-trip="${o.id}" title="${o.aqi.area} · ${o.aqi.cat}">${ICO.air}<b class="tnum" style="color:${aqiColor(o.aqi.v)}">${o.aqi.v}</b>&nbsp;AQI</span>
+    <span class="stat">${ICO.dist}<b class="tnum">${o.dist}</b> mi</span>
+    <span class="stat">${ICO.gain}<b class="tnum">${o.gain.toLocaleString()}</b> ft</span>
+    <span class="stat">${ICO.drive}<b>${o.drive}</b></span>
+    <span class="elev">${elevSVG(o,58)}</span></div>`;}
+function r3dHTML(o){const rec=ROUTES[o.id];if(!rec)return '';
+  const loop=Math.hypot(rec.pts[0][0]-rec.pts[rec.pts.length-1][0],rec.pts[0][1]-rec.pts[rec.pts.length-1][1])<0.001;
+  return `<div class="r3d" data-r3d="${o.id}">
+    <div class="hud"><span>Trail · 3D</span><span class="tnum">${rec.km.toFixed(1)} km ${loop?'loop':'one-way'} · peak ${FT(rec.max_m)} ft</span></div>
+    <div class="hint">drag to orbit · scroll to zoom</div><div class="ramp"></div></div>`;}
+function detailHTML(o){
+  const sun=sunTimes(o.lat,o.lng);
+  return `<div class="dpad"><p class="why">${o.why}</p>
+    ${r3dHTML(o)}
+    <dl class="facts">${o.facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}
+      <div><dt>Sunrise · Aug 16</dt><dd class="tnum">${sun.rise}</dd></div>
+      <div><dt>Sunset · Aug 16</dt><dd class="tnum">${sun.set}</dd></div></dl>
+    <ul class="notes">${o.notes.map(n=>`<li class="${n[0]}">${n[1]}</li>`).join('')}</ul>
+    <a class="gmap" href="https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.7-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.3 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.2"/></svg>
+      Directions in Google Maps ↗</a></div>`;}
+
+/* Night Forest — bespoke cartography on OpenFreeMap/OpenMapTiles vectors */
+const NIGHT_FOREST={"version":8,"sources":{"ne2_shaded":{"maxzoom":6,"tileSize":256,"tiles":["https://tiles.openfreemap.org/natural_earth/ne2sr/{z}/{x}/{y}.png"],"type":"raster"},"openmaptiles":{"type":"vector","url":"https://tiles.openfreemap.org/planet"}},"sprite":"https://tiles.openfreemap.org/sprites/ofm_f384/ofm","glyphs":"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf","layers":[{"id":"background","type":"background","paint":{"background-color":"#0c1110"}},{"id":"natural_earth","type":"raster","source":"ne2_shaded","maxzoom":7,"paint":{"raster-opacity":0.04,"raster-brightness-max":0.35,"raster-saturation":-0.9}},{"id":"park","type":"fill","source":"openmaptiles","source-layer":"park","paint":{"fill-color":"rgba(126,224,164,0.055)","fill-opacity":0.7,"fill-outline-color":"rgba(95, 208, 100, 1)"}},{"id":"park_outline","type":"line","source":"openmaptiles","source-layer":"park","paint":{"line-color":"rgba(126,224,164,0.17)","line-dasharray":[2,2]}},{"id":"landuse_residential","type":"fill","source":"openmaptiles","source-layer":"landuse","maxzoom":12,"filter":["==",["get","class"],"residential"],"paint":{"fill-color":"#141a17","fill-opacity":0.55}},{"id":"landcover_wood","type":"fill","source":"openmaptiles","source-layer":"landcover","filter":["==",["get","class"],"wood"],"paint":{"fill-antialias":false,"fill-color":"rgba(74,140,100,0.10)","fill-opacity":0.4}},{"id":"landcover_grass","type":"fill","source":"openmaptiles","source-layer":"landcover","filter":["==",["get","class"],"grass"],"paint":{"fill-antialias":false,"fill-color":"rgba(74,140,100,0.06)","fill-opacity":0.3}},{"id":"landcover_ice","type":"fill","source":"openmaptiles","source-layer":"landcover","filter":["==",["get","class"],"ice"],"paint":{"fill-antialias":false,"fill-color":"rgba(214,235,240,0.09)","fill-opacity":0.8}},{"id":"landcover_wetland","type":"fill","source":"openmaptiles","source-layer":"landcover","minzoom":12,"filter":["==",["get","class"],"wetland"],"paint":{"fill-antialias":true,"fill-opacity":0.8,"fill-pattern":"wetland_bg_11","fill-translate-anchor":"map","fill-color":"rgba(99,160,180,0.07)"}},{"id":"waterway_tunnel","type":"line","source":"openmaptiles","source-layer":"waterway","filter":["==",["get","brunnel"],"tunnel"],"paint":{"line-color":"#16262c","line-dasharray":[3,3],"line-gap-width":["interpolate",["linear"],["zoom"],12,0,20,6],"line-opacity":1,"line-width":["interpolate",["exponential",1.4],["zoom"],8,1,20,2]}},{"id":"waterway_river","type":"line","source":"openmaptiles","source-layer":"waterway","filter":["all",["==",["get","class"],"river"],["!=",["get","brunnel"],"tunnel"]],"layout":{"line-cap":"round"},"paint":{"line-color":"#1b3038","line-width":["interpolate",["exponential",1.2],["zoom"],11,0.5,20,6]}},{"id":"waterway_other","type":"line","source":"openmaptiles","source-layer":"waterway","filter":["all",["!=",["get","class"],"river"],["!=",["get","brunnel"],"tunnel"]],"layout":{"line-cap":"round"},"paint":{"line-color":"#182a31","line-width":["interpolate",["exponential",1.3],["zoom"],13,0.5,20,6]}},{"id":"water","type":"fill","source":"openmaptiles","source-layer":"water","filter":["!=",["get","brunnel"],"tunnel"],"paint":{"fill-color":"#101d22"}},{"id":"landcover_sand","type":"fill","source":"openmaptiles","source-layer":"landcover","filter":["==",["get","class"],"sand"],"paint":{"fill-color":"rgba(205,190,150,0.05)"}},{"id":"aeroway_fill","type":"fill","source":"openmaptiles","source-layer":"aeroway","minzoom":11,"filter":["match",["geometry-type"],["MultiPolygon","Polygon"],true,false],"paint":{"fill-color":"#161d1a","fill-opacity":0.7}},{"id":"aeroway_runway","type":"line","source":"openmaptiles","source-layer":"aeroway","minzoom":11,"filter":["all",["match",["geometry-type"],["LineString","MultiLineString"],true,false],["==",["get","class"],"runway"]],"paint":{"line-color":"#1f2823","line-width":["interpolate",["exponential",1.2],["zoom"],11,3,20,16]}},{"id":"aeroway_taxiway","type":"line","source":"openmaptiles","source-layer":"aeroway","minzoom":11,"filter":["all",["match",["geometry-type"],["LineString","MultiLineString"],true,false],["==",["get","class"],"taxiway"]],"paint":{"line-color":"#1b2420","line-width":["interpolate",["exponential",1.2],["zoom"],11,0.5,20,6]}},{"id":"tunnel_motorway_link_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"motorway"],["==",["get","ramp"],1],["==",["get","brunnel"],"tunnel"]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-dasharray":[0.5,0.25],"line-width":["interpolate",["exponential",1.2],["zoom"],12,1,13,3,14,4,20,15],"line-opacity":0.55}},{"id":"tunnel_service_track_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"tunnel"],["match",["get","class"],["service","track"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-dasharray":[0.5,0.25],"line-width":["interpolate",["exponential",1.2],["zoom"],15,1,16,4,20,11],"line-opacity":0.55}},{"id":"tunnel_link_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","ramp"],1],["==",["get","brunnel"],"tunnel"]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],12,1,13,3,14,4,20,15],"line-opacity":0.55}},{"id":"tunnel_street_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"tunnel"],["match",["get","class"],["street","street_limited"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-opacity":0.55,"line-width":["interpolate",["exponential",1.2],["zoom"],12,0.5,13,1,14,4,20,15]}},{"id":"tunnel_secondary_tertiary_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"tunnel"],["match",["get","class"],["secondary","tertiary"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],8,1.5,20,17],"line-opacity":0.55}},{"id":"tunnel_trunk_primary_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"tunnel"],["match",["get","class"],["primary","trunk"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],5,0.4,6,0.7,7,1.75,20,22],"line-opacity":0.55}},{"id":"tunnel_motorway_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"motorway"],["!=",["get","ramp"],1],["==",["get","brunnel"],"tunnel"]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-dasharray":[0.5,0.25],"line-width":["interpolate",["exponential",1.2],["zoom"],5,0.4,6,0.7,7,1.75,20,22],"line-opacity":0.55}},{"id":"tunnel_path_pedestrian","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["geometry-type"],["LineString","MultiLineString"],true,false],["==",["get","brunnel"],"tunnel"],["match",["get","class"],["path","pedestrian"],true,false]],"paint":{"line-color":"#2c3a32","line-dasharray":[1,0.75],"line-width":["interpolate",["exponential",1.2],["zoom"],14,0.5,20,10],"line-opacity":0.55}},{"id":"tunnel_motorway_link","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"motorway"],["==",["get","ramp"],1],["==",["get","brunnel"],"tunnel"]],"layout":{"line-join":"round"},"paint":{"line-color":"#2a342e","line-width":["interpolate",["exponential",1.2],["zoom"],12.5,0,13,1.5,14,2.5,20,11.5],"line-opacity":0.55}},{"id":"tunnel_service_track","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"tunnel"],["match",["get","class"],["service","track"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#1e2622","line-width":["interpolate",["exponential",1.2],["zoom"],15.5,0,16,2,20,7.5],"line-opacity":0.55}},{"id":"tunnel_link","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","ramp"],1],["==",["get","brunnel"],"tunnel"]],"layout":{"line-join":"round"},"paint":{"line-color":"#2a342e","line-width":["interpolate",["exponential",1.2],["zoom"],12.5,0,13,1.5,14,2.5,20,11.5],"line-opacity":0.55}},{"id":"tunnel_minor","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"tunnel"],["match",["get","class"],["minor"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#242d28","line-width":["interpolate",["exponential",1.2],["zoom"],13.5,0,14,2.5,20,11.5],"line-opacity":0.55}},{"id":"tunnel_secondary_tertiary","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"tunnel"],["match",["get","class"],["secondary","tertiary"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#2e3a33","line-width":["interpolate",["exponential",1.2],["zoom"],6.5,0,7,0.5,20,10],"line-opacity":0.55}},{"id":"tunnel_trunk_primary","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"tunnel"],["match",["get","class"],["primary","trunk"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#3a473f","line-width":["interpolate",["exponential",1.2],["zoom"],5,0,7,1,20,18],"line-opacity":0.55}},{"id":"tunnel_motorway","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"motorway"],["!=",["get","ramp"],1],["==",["get","brunnel"],"tunnel"]],"layout":{"line-join":"round"},"paint":{"line-color":"#4a5a4f","line-width":["interpolate",["exponential",1.2],["zoom"],5,0,7,1,20,18],"line-opacity":0.55}},{"id":"tunnel_major_rail","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"tunnel"],["match",["get","class"],["rail"],true,false]],"paint":{"line-color":"#202823","line-width":["interpolate",["exponential",1.4],["zoom"],14,0.4,15,0.75,20,2],"line-opacity":0.55}},{"id":"tunnel_major_rail_hatching","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"tunnel"],["==",["get","class"],"rail"]],"paint":{"line-color":"#202823","line-dasharray":[0.2,8],"line-width":["interpolate",["exponential",1.4],["zoom"],14.5,0,15,3,20,8],"line-opacity":0.55}},{"id":"tunnel_transit_rail","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"tunnel"],["match",["get","class"],["transit"],true,false]],"paint":{"line-color":"#202823","line-width":["interpolate",["exponential",1.4],["zoom"],14,0.4,15,0.75,20,2],"line-opacity":0.55}},{"id":"tunnel_transit_rail_hatching","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"tunnel"],["==",["get","class"],"transit"]],"paint":{"line-color":"#202823","line-dasharray":[0.2,8],"line-width":["interpolate",["exponential",1.4],["zoom"],14.5,0,15,3,20,8],"line-opacity":0.55}},{"id":"road_motorway_link_casing","type":"line","source":"openmaptiles","source-layer":"transportation","minzoom":12,"filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["==",["get","class"],"motorway"],["==",["get","ramp"],1]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],12,1,13,3,14,4,20,15]}},{"id":"road_service_track_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["match",["get","class"],["service","track"],true,false]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],15,1,16,4,20,11]}},{"id":"road_link_casing","type":"line","source":"openmaptiles","source-layer":"transportation","minzoom":13,"filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["match",["get","class"],["motorway","path","pedestrian","service","track"],false,true],["==",["get","ramp"],1]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],12,1,13,3,14,4,20,15]}},{"id":"road_minor_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["geometry-type"],["LineString","MultiLineString"],true,false],["match",["get","brunnel"],["bridge","tunnel"],false,true],["match",["get","class"],["minor"],true,false],["!=",["get","ramp"],1]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#0a0e0c","line-opacity":["interpolate",["linear"],["zoom"],12,0,12.5,1],"line-width":["interpolate",["exponential",1.2],["zoom"],12,0.5,13,1,14,4,20,20]}},{"id":"road_secondary_tertiary_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["match",["get","class"],["secondary","tertiary"],true,false],["!=",["get","ramp"],1]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],8,1.5,20,17]}},{"id":"road_trunk_primary_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["match",["get","class"],["primary","trunk"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],5,0.4,6,0.7,7,1.75,20,22]}},{"id":"road_motorway_casing","type":"line","source":"openmaptiles","source-layer":"transportation","minzoom":5,"filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["==",["get","class"],"motorway"],["!=",["get","ramp"],1]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],5,0.4,6,0.7,7,1.75,20,22]}},{"id":"road_path_pedestrian","type":"line","source":"openmaptiles","source-layer":"transportation","minzoom":14,"filter":["all",["match",["geometry-type"],["LineString","MultiLineString"],true,false],["match",["get","brunnel"],["bridge","tunnel"],false,true],["match",["get","class"],["path","pedestrian"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#2c3a32","line-dasharray":[1,0.7],"line-width":["interpolate",["exponential",1.2],["zoom"],14,1,20,10]}},{"id":"road_motorway_link","type":"line","source":"openmaptiles","source-layer":"transportation","minzoom":12,"filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["==",["get","class"],"motorway"],["==",["get","ramp"],1]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#2a342e","line-width":["interpolate",["exponential",1.2],["zoom"],12.5,0,13,1.5,14,2.5,20,11.5]}},{"id":"road_service_track","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["match",["get","class"],["service","track"],true,false]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#1e2622","line-width":["interpolate",["exponential",1.2],["zoom"],15.5,0,16,2,20,7.5]}},{"id":"road_link","type":"line","source":"openmaptiles","source-layer":"transportation","minzoom":13,"filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["==",["get","ramp"],1],["match",["get","class"],["motorway","path","pedestrian","service","track"],false,true]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#2a342e","line-width":["interpolate",["exponential",1.2],["zoom"],12.5,0,13,1.5,14,2.5,20,11.5]}},{"id":"road_minor","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["geometry-type"],["LineString","MultiLineString"],true,false],["match",["get","brunnel"],["bridge","tunnel"],false,true],["match",["get","class"],["minor"],true,false]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#242d28","line-width":["interpolate",["exponential",1.2],["zoom"],13.5,0,14,2.5,20,18]}},{"id":"road_secondary_tertiary","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["match",["get","class"],["secondary","tertiary"],true,false]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#2e3a33","line-width":["interpolate",["exponential",1.2],["zoom"],6.5,0,8,0.5,20,13]}},{"id":"road_trunk_primary","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["match",["get","class"],["primary","trunk"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#3a473f","line-width":["interpolate",["exponential",1.2],["zoom"],5,0,7,1,20,18]}},{"id":"road_motorway","type":"line","source":"openmaptiles","source-layer":"transportation","minzoom":5,"filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["==",["get","class"],"motorway"],["!=",["get","ramp"],1]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#4a5a4f","line-width":["interpolate",["exponential",1.2],["zoom"],5,0,7,1,20,18]}},{"id":"road_major_rail","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["==",["get","class"],"rail"]],"paint":{"line-color":"#202823","line-width":["interpolate",["exponential",1.4],["zoom"],14,0.4,15,0.75,20,2]}},{"id":"road_major_rail_hatching","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["==",["get","class"],"rail"]],"paint":{"line-color":"#202823","line-dasharray":[0.2,8],"line-width":["interpolate",["exponential",1.4],["zoom"],14.5,0,15,3,20,8]}},{"id":"road_transit_rail","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["==",["get","class"],"transit"]],"paint":{"line-color":"#202823","line-width":["interpolate",["exponential",1.4],["zoom"],14,0.4,15,0.75,20,2]}},{"id":"road_transit_rail_hatching","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["get","brunnel"],["bridge","tunnel"],false,true],["==",["get","class"],"transit"]],"paint":{"line-color":"#202823","line-dasharray":[0.2,8],"line-width":["interpolate",["exponential",1.4],["zoom"],14.5,0,15,3,20,8]}},{"id":"bridge_motorway_link_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"motorway"],["==",["get","ramp"],1],["==",["get","brunnel"],"bridge"]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],12,1,13,3,14,4,20,15]}},{"id":"bridge_service_track_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"bridge"],["match",["get","class"],["service","track"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],15,1,16,4,20,11]}},{"id":"bridge_link_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"link"],["==",["get","brunnel"],"bridge"]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],12,1,13,3,14,4,20,15]}},{"id":"bridge_street_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"bridge"],["match",["get","class"],["street","street_limited"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-opacity":["interpolate",["linear"],["zoom"],12,0,12.5,1],"line-width":["interpolate",["exponential",1.2],["zoom"],12,0.5,13,1,14,4,20,25]}},{"id":"bridge_path_pedestrian_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["geometry-type"],["LineString","MultiLineString"],true,false],["==",["get","brunnel"],"bridge"],["match",["get","class"],["path","pedestrian"],true,false]],"paint":{"line-color":"#0a0e0c","line-dasharray":[1,0],"line-width":["interpolate",["exponential",1.2],["zoom"],14,1.5,20,18]}},{"id":"bridge_secondary_tertiary_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"bridge"],["match",["get","class"],["secondary","tertiary"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],8,1.5,20,17]}},{"id":"bridge_trunk_primary_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"bridge"],["match",["get","class"],["primary","trunk"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],5,0.4,6,0.7,7,1.75,20,22]}},{"id":"bridge_motorway_casing","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"motorway"],["!=",["get","ramp"],1],["==",["get","brunnel"],"bridge"]],"layout":{"line-join":"round"},"paint":{"line-color":"#0a0e0c","line-width":["interpolate",["exponential",1.2],["zoom"],5,0.4,6,0.7,7,1.75,20,22]}},{"id":"bridge_path_pedestrian","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["match",["geometry-type"],["LineString","MultiLineString"],true,false],["==",["get","brunnel"],"bridge"],["match",["get","class"],["path","pedestrian"],true,false]],"paint":{"line-color":"#2c3a32","line-dasharray":[1,0.3],"line-width":["interpolate",["exponential",1.2],["zoom"],14,0.5,20,10]}},{"id":"bridge_motorway_link","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"motorway"],["==",["get","ramp"],1],["==",["get","brunnel"],"bridge"]],"layout":{"line-join":"round"},"paint":{"line-color":"#2a342e","line-width":["interpolate",["exponential",1.2],["zoom"],12.5,0,13,1.5,14,2.5,20,11.5]}},{"id":"bridge_service_track","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"bridge"],["match",["get","class"],["service","track"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#1e2622","line-width":["interpolate",["exponential",1.2],["zoom"],15.5,0,16,2,20,7.5]}},{"id":"bridge_link","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"link"],["==",["get","brunnel"],"bridge"]],"layout":{"line-join":"round"},"paint":{"line-color":"#2a342e","line-width":["interpolate",["exponential",1.2],["zoom"],12.5,0,13,1.5,14,2.5,20,11.5]}},{"id":"bridge_street","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"bridge"],["match",["get","class"],["minor"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#242d28","line-width":["interpolate",["exponential",1.2],["zoom"],13.5,0,14,2.5,20,18]}},{"id":"bridge_secondary_tertiary","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"bridge"],["match",["get","class"],["secondary","tertiary"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#2e3a33","line-width":["interpolate",["exponential",1.2],["zoom"],6.5,0,7,0.5,20,10]}},{"id":"bridge_trunk_primary","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","brunnel"],"bridge"],["match",["get","class"],["primary","trunk"],true,false]],"layout":{"line-join":"round"},"paint":{"line-color":"#3a473f","line-width":["interpolate",["exponential",1.2],["zoom"],5,0,7,1,20,18]}},{"id":"bridge_motorway","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"motorway"],["!=",["get","ramp"],1],["==",["get","brunnel"],"bridge"]],"layout":{"line-join":"round"},"paint":{"line-color":"#4a5a4f","line-width":["interpolate",["exponential",1.2],["zoom"],5,0,7,1,20,18]}},{"id":"bridge_major_rail","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"rail"],["==",["get","brunnel"],"bridge"]],"paint":{"line-color":"#202823","line-width":["interpolate",["exponential",1.4],["zoom"],14,0.4,15,0.75,20,2]}},{"id":"bridge_major_rail_hatching","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"rail"],["==",["get","brunnel"],"bridge"]],"paint":{"line-color":"#202823","line-dasharray":[0.2,8],"line-width":["interpolate",["exponential",1.4],["zoom"],14.5,0,15,3,20,8]}},{"id":"bridge_transit_rail","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"transit"],["==",["get","brunnel"],"bridge"]],"paint":{"line-color":"#202823","line-width":["interpolate",["exponential",1.4],["zoom"],14,0.4,15,0.75,20,2]}},{"id":"bridge_transit_rail_hatching","type":"line","source":"openmaptiles","source-layer":"transportation","filter":["all",["==",["get","class"],"transit"],["==",["get","brunnel"],"bridge"]],"paint":{"line-color":"#202823","line-dasharray":[0.2,8],"line-width":["interpolate",["exponential",1.4],["zoom"],14.5,0,15,3,20,8]}},{"id":"building","type":"fill","source":"openmaptiles","source-layer":"building","minzoom":13,"maxzoom":14,"paint":{"fill-color":"#151c19","fill-outline-color":"#101613"}},{"id":"boundary_3","type":"line","source":"openmaptiles","source-layer":"boundary","minzoom":5,"filter":["all",[">=",["get","admin_level"],3],["<=",["get","admin_level"],6],["!=",["get","maritime"],1],["!=",["get","disputed"],1],["!",["has","claimed_by"]]],"paint":{"line-color":"#33403a","line-dasharray":[1,1],"line-width":["interpolate",["linear",1],["zoom"],7,1,11,2]}},{"id":"boundary_2","type":"line","source":"openmaptiles","source-layer":"boundary","filter":["all",["==",["get","admin_level"],2],["!=",["get","maritime"],1],["!=",["get","disputed"],1],["!",["has","claimed_by"]]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#3d4b44","line-opacity":["interpolate",["linear"],["zoom"],0,0.4,4,1],"line-width":["interpolate",["linear"],["zoom"],3,1,5,1.2,12,3]}},{"id":"boundary_disputed","type":"line","source":"openmaptiles","source-layer":"boundary","filter":["all",["!=",["get","maritime"],1],["==",["get","disputed"],1]],"paint":{"line-color":"#3d4b44","line-dasharray":[1,2],"line-width":["interpolate",["linear"],["zoom"],3,1,5,1.2,12,3]}},{"id":"waterway_line_label","type":"symbol","source":"openmaptiles","source-layer":"waterway","minzoom":10,"filter":["match",["geometry-type"],["LineString","MultiLineString"],true,false],"layout":{"symbol-placement":"line","symbol-spacing":350,"text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"]," ",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Italic"],"text-letter-spacing":0.2,"text-max-width":5,"text-size":14},"paint":{"text-color":"#4f7e91","text-halo-color":"#0a0e0c","text-halo-width":1.1,"text-halo-blur":0.6}},{"id":"water_name_point_label","type":"symbol","source":"openmaptiles","source-layer":"water_name","filter":["match",["geometry-type"],["MultiPoint","Point"],true,false],"layout":{"text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"],"\n",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Italic"],"text-letter-spacing":0.2,"text-max-width":5,"text-size":["interpolate",["linear"],["zoom"],0,10,8,14]},"paint":{"text-color":"#54859a","text-halo-color":"#0a0e0c","text-halo-width":1.1,"text-halo-blur":0.6}},{"id":"water_name_line_label","type":"symbol","source":"openmaptiles","source-layer":"water_name","filter":["match",["geometry-type"],["LineString","MultiLineString"],true,false],"layout":{"symbol-placement":"line","symbol-spacing":350,"text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"]," ",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Italic"],"text-letter-spacing":0.2,"text-max-width":5,"text-size":14},"paint":{"text-color":"#54859a","text-halo-color":"#0a0e0c","text-halo-width":1.1,"text-halo-blur":0.6}},{"id":"highway-name-path","type":"symbol","source":"openmaptiles","source-layer":"transportation_name","minzoom":15.5,"filter":["==",["get","class"],"path"],"layout":{"symbol-placement":"line","text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"]," ",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Regular"],"text-rotation-alignment":"map","text-size":["interpolate",["linear"],["zoom"],13,12,14,13]},"paint":{"text-color":"#6d8074","text-halo-color":"#0a0e0c","text-halo-width":1.1,"text-halo-blur":0.6}},{"id":"highway-name-minor","type":"symbol","source":"openmaptiles","source-layer":"transportation_name","minzoom":15,"filter":["all",["match",["geometry-type"],["LineString","MultiLineString"],true,false],["match",["get","class"],["minor","service","track"],true,false]],"layout":{"symbol-placement":"line","text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"]," ",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Regular"],"text-rotation-alignment":"map","text-size":["interpolate",["linear"],["zoom"],13,12,14,13]},"paint":{"text-color":"#5c6862","text-halo-blur":0.6,"text-halo-width":1.1,"text-halo-color":"#0a0e0c"}},{"id":"highway-name-major","type":"symbol","source":"openmaptiles","source-layer":"transportation_name","minzoom":12.2,"filter":["match",["get","class"],["primary","secondary","tertiary","trunk"],true,false],"layout":{"symbol-placement":"line","text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"]," ",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Regular"],"text-rotation-alignment":"map","text-size":["interpolate",["linear"],["zoom"],13,12,14,13]},"paint":{"text-color":"#68746c","text-halo-blur":0.6,"text-halo-width":1.1,"text-halo-color":"#0a0e0c"}},{"id":"mountain_peak","type":"symbol","source":"openmaptiles","source-layer":"mountain_peak","minzoom":8,"filter":["all",["has","name"],["<=",["coalesce",["get","rank"],1],3]],"layout":{"text-field":["format",["get","name"],{},"\n",{},["concat","\u25b2 ",["to-string",["get","ele"]]," m"],{"font-scale":0.82}],"text-font":["Noto Sans Regular"],"text-size":10.5,"text-anchor":"top","text-offset":[0,0.3],"text-max-width":8},"paint":{"text-color":"#c9b98d","text-halo-color":"#0a0e0c","text-halo-width":1.1,"text-halo-blur":0.6}},{"id":"park_label","type":"symbol","source":"openmaptiles","source-layer":"park","minzoom":7,"filter":["has","name"],"layout":{"text-field":"{name}","text-font":["Noto Sans Italic"],"text-size":10.5,"text-letter-spacing":0.06,"text-max-width":7,"symbol-avoid-edges":true},"paint":{"text-color":"rgba(126,224,164,0.5)","text-halo-color":"#0a0e0c","text-halo-width":1.1,"text-halo-blur":0.6}},{"id":"label_other","type":"symbol","source":"openmaptiles","source-layer":"place","minzoom":8,"filter":["match",["get","class"],["city","continent","country","state","town","village"],false,true],"layout":{"text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"],"\n",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Italic"],"text-letter-spacing":0.1,"text-max-width":9,"text-size":["interpolate",["linear"],["zoom"],8,9,12,10],"text-transform":"uppercase"},"paint":{"text-color":"#707d75","text-halo-blur":0.6,"text-halo-color":"#0a0e0c","text-halo-width":1.1}},{"id":"label_village","type":"symbol","source":"openmaptiles","source-layer":"place","minzoom":9,"filter":["==",["get","class"],"village"],"layout":{"icon-allow-overlap":true,"icon-image":["step",["zoom"],"circle_11_black",10,""],"icon-optional":false,"icon-size":0.2,"text-anchor":"bottom","text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"],"\n",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Regular"],"text-max-width":8,"text-size":["interpolate",["exponential",1.2],["zoom"],7,10,11,12]},"paint":{"text-color":"#8d998f","text-halo-blur":0.6,"text-halo-color":"#0a0e0c","text-halo-width":1.1}},{"id":"label_town","type":"symbol","source":"openmaptiles","source-layer":"place","minzoom":6,"filter":["==",["get","class"],"town"],"layout":{"icon-allow-overlap":true,"icon-image":["step",["zoom"],"circle_11_black",10,""],"icon-optional":false,"icon-size":0.2,"text-anchor":"bottom","text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"],"\n",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Regular"],"text-max-width":8,"text-size":["interpolate",["exponential",1.2],["zoom"],7,12,11,14]},"paint":{"text-color":"#a6b1a7","text-halo-blur":0.6,"text-halo-color":"#0a0e0c","text-halo-width":1.1}},{"id":"label_state","type":"symbol","source":"openmaptiles","source-layer":"place","minzoom":5,"maxzoom":8,"filter":["==",["get","class"],"state"],"layout":{"text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"],"\n",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Italic"],"text-letter-spacing":0.08,"text-max-width":9,"text-size":["interpolate",["linear"],["zoom"],5,10,8,14],"text-transform":"uppercase"},"paint":{"text-color":"#5d6963","text-halo-blur":0.6,"text-halo-color":"#0a0e0c","text-halo-width":1.1}},{"id":"label_city","type":"symbol","source":"openmaptiles","source-layer":"place","minzoom":3,"filter":["all",["==",["get","class"],"city"],["!=",["get","capital"],2]],"layout":{"icon-allow-overlap":true,"icon-image":["step",["zoom"],"circle_11_black",9,""],"icon-optional":false,"icon-size":0.4,"text-anchor":"bottom","text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"],"\n",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Regular"],"text-max-width":8,"text-offset":[0,-0.1],"text-size":["interpolate",["exponential",1.2],["zoom"],4,11,7,13,11,18],"text-letter-spacing":0.08},"paint":{"text-color":"#c6cec3","text-halo-blur":0.6,"text-halo-color":"#0a0e0c","text-halo-width":1.1}},{"id":"label_city_capital","type":"symbol","source":"openmaptiles","source-layer":"place","minzoom":3,"filter":["all",["==",["get","class"],"city"],["==",["get","capital"],2]],"layout":{"icon-allow-overlap":true,"icon-image":["step",["zoom"],"circle_11_black",9,""],"icon-optional":false,"icon-size":0.5,"text-anchor":"bottom","text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"],"\n",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Bold"],"text-max-width":8,"text-offset":[0,-0.2],"text-size":["interpolate",["exponential",1.2],["zoom"],4,12,7,14,11,20],"text-letter-spacing":0.08},"paint":{"text-color":"#d3dacf","text-halo-blur":0.6,"text-halo-color":"#0a0e0c","text-halo-width":1.1}},{"id":"label_country_3","type":"symbol","source":"openmaptiles","source-layer":"place","minzoom":2,"maxzoom":9,"filter":["all",["==",["get","class"],"country"],[">=",["get","rank"],3]],"layout":{"text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"],"\n",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Bold"],"text-max-width":6.25,"text-size":["interpolate",["linear"],["zoom"],3,9,7,17]},"paint":{"text-color":"#6c786f","text-halo-blur":0.6,"text-halo-color":"#0a0e0c","text-halo-width":1.1}},{"id":"label_country_2","type":"symbol","source":"openmaptiles","source-layer":"place","maxzoom":9,"filter":["all",["==",["get","class"],"country"],["==",["get","rank"],2]],"layout":{"text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"],"\n",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Bold"],"text-max-width":6.25,"text-size":["interpolate",["linear"],["zoom"],2,9,5,17]},"paint":{"text-color":"#75817a","text-halo-blur":0.6,"text-halo-color":"#0a0e0c","text-halo-width":1.1}},{"id":"label_country_1","type":"symbol","source":"openmaptiles","source-layer":"place","maxzoom":9,"filter":["all",["==",["get","class"],"country"],["==",["get","rank"],1]],"layout":{"text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"],"\n",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Bold"],"text-max-width":6.25,"text-size":["interpolate",["linear"],["zoom"],1,9,4,17]},"paint":{"text-color":"#7e8a82","text-halo-blur":0.6,"text-halo-color":"#0a0e0c","text-halo-width":1.1}}],"name":"Night Forest"};
+
+/* ── 3D trail engine: one WebGL context, mounted into the open card ── */
+const R3D={renderer:null,active:null,pending:null,threeP:null};
+function ensureThree(){ // 589 KB loads only when a 3D panel first opens
+  if(window.THREE)return Promise.resolve();
+  return R3D.threeP||(R3D.threeP=new Promise(done=>{
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    s.onload=done;s.onerror=done;document.head.appendChild(s);}));}
+function r3dUnmount(){R3D.pending=null;const a=R3D.active;if(!a)return;
+  cancelAnimationFrame(a.raf);a.ro.disconnect();
+  a.scene.traverse(x=>{if(x.geometry)x.geometry.dispose();
+    if(x.material)(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>m.dispose());});
+  const c=R3D.renderer.domElement;if(c.parentNode)c.parentNode.removeChild(c);
+  R3D.active=null;}
+function r3dMount(container){
+  if(!container)return;const id=container.dataset.r3d,rec=ROUTES[id];if(!rec)return;
+  if(!window.THREE){R3D.pending=container;
+    ensureThree().then(()=>{ // mount only if this panel is still the open one
+      if(window.THREE&&R3D.pending===container&&document.contains(container))r3dMount(container);
+      R3D.pending=null;});
+    return;}
+  r3dUnmount();
+  if(!R3D.renderer){R3D.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+    R3D.renderer.setPixelRatio(Math.min(3,Math.max(2,window.devicePixelRatio||1)));}
+  const renderer=R3D.renderer;container.appendChild(renderer.domElement);
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  /* project to local meters, center, fit */
+  const P=rec.pts,n=P.length;
+  const lat0=P.reduce((s,p)=>s+p[1],0)/n,lng0=P.reduce((s,p)=>s+p[0],0)/n,cosL=Math.cos(lat0*Math.PI/180);
+  const xs=P.map(p=>(p[0]-lng0)*111320*cosL),zs=P.map(p=>-(p[1]-lat0)*110540),es=P.map(p=>p[2]);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
+  const minE=Math.min(...es),maxE=Math.max(...es),relief=Math.max(30,maxE-minE);
+  const extent=Math.max(maxX-minX,maxZ-minZ);
+  const exag=Math.min(2.6,Math.max(1.4,extent*0.22/relief));
+  const scale=2.1/Math.max(extent,relief*exag*1.15);
+  const cx=(minX+maxX)/2,cz=(minZ+maxZ)/2;
+  const V=P.map((p,i)=>new THREE.Vector3((xs[i]-cx)*scale,(es[i]-minE)*exag*scale+0.03,(zs[i]-cz)*scale));
+  const loop=V[0].distanceTo(V[n-1])<0.06;
+
+  const scene=new THREE.Scene();
+  scene.add(new THREE.AmbientLight(0xffffff,.95));
+  const dl=new THREE.DirectionalLight(0xffffff,.75);dl.position.set(2,3,1.2);scene.add(dl);
+
+  /* elevation-graded ribbon */
+  const curve=new THREE.CatmullRomCurve3(V,loop);
+  const tube=new THREE.TubeGeometry(curve,Math.min(560,n*4),0.017,10,loop);
+  const yMax=relief*exag*scale,pos=tube.attributes.position,col=[];
+  const c0=new THREE.Color(0x47775c),c1=new THREE.Color(0x7ee0a4),c2=new THREE.Color(0xf2f5f0),cc=new THREE.Color();
+  for(let i=0;i<pos.count;i++){const t=Math.min(1,Math.max(0,pos.getY(i)/Math.max(.0001,yMax)));
+    if(t<.55)cc.copy(c0).lerp(c1,t/.55);else cc.copy(c1).lerp(c2,(t-.55)/.45);
+    col.push(cc.r,cc.g,cc.b);}
+  tube.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  scene.add(new THREE.Mesh(tube,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.1})));
+
+  /* profile curtain: route down to the floor */
+  const cg=new THREE.BufferGeometry(),cv=[],ci=[];
+  V.forEach(v=>{cv.push(v.x,v.y,v.z, v.x,0,v.z);});
+  for(let i=0;i<n-1;i++){const a=i*2;ci.push(a,a+1,a+2, a+1,a+3,a+2);}
+  cg.setAttribute('position',new THREE.Float32BufferAttribute(cv,3));cg.setIndex(ci);
+  scene.add(new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:0x7ee0a4,transparent:true,opacity:.09,
+    side:THREE.DoubleSide,depthWrite:false})));
+
+  /* floor grid + markers */
+  const grid=new THREE.GridHelper(3.4,17,0x435247,0x2a3630);
+  grid.material.transparent=true;grid.material.opacity=.16;scene.add(grid);
+  const mk=(v,c,r)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),
+    new THREE.MeshBasicMaterial({color:c}));m.position.copy(v);scene.add(m);};
+  mk(V[0],0x7ee0a4,.022);
+  if(!loop)mk(V[n-1],0xf2c44e,.022);
+  let hiI=0;es.forEach((e,i)=>{if(e>es[hiI])hiI=i;});mk(V[hiI],0xf2f5f0,.014);
+  /* a hiker tracing the route — direction and pace at a glance */
+  let hiker=null;
+  if(!reduced){hiker=new THREE.Mesh(new THREE.SphereGeometry(.015,14,10),
+    new THREE.MeshBasicMaterial({color:0xffffff}));scene.add(hiker);}
+
+  /* camera + orbit */
+  const cam=new THREE.PerspectiveCamera(38,1,.01,60);
+  const target=new THREE.Vector3(0,yMax*.32,0);
+  let theta=-.7,phi=1.05,rad=2.55,autorot=!reduced,idleT=0;
+  function place(){cam.position.set(target.x+rad*Math.sin(phi)*Math.cos(theta),
+    target.y+rad*Math.cos(phi),target.z+rad*Math.sin(phi)*Math.sin(theta));cam.lookAt(target);}
+  function size(){const w=container.clientWidth,h=container.clientHeight;
+    renderer.setSize(w,h,false);cam.aspect=w/Math.max(1,h);cam.updateProjectionMatrix();}
+  const ro=new ResizeObserver(size);ro.observe(container);size();
+
+  const cnv=renderer.domElement;let drag=null;
+  cnv.onpointerdown=e=>{e.stopPropagation();drag={x:e.clientX,y:e.clientY};
+    container.classList.add('touched');autorot=false;cnv.setPointerCapture(e.pointerId);};
+  cnv.onpointermove=e=>{if(!drag)return;theta+=(e.clientX-drag.x)*.006;
+    phi=Math.min(1.38,Math.max(.32,phi-(e.clientY-drag.y)*.005));drag={x:e.clientX,y:e.clientY};idleT=0;};
+  cnv.onpointerup=()=>{drag=null;};
+  cnv.onclick=e=>e.stopPropagation();
+  cnv.onwheel=e=>{e.preventDefault();e.stopPropagation();
+    rad=Math.min(4.2,Math.max(1.5,rad*(1+e.deltaY*.0012)));idleT=0;};
+
+  const a={scene,ro,raf:0};R3D.active=a;
+  (function frame(){a.raf=requestAnimationFrame(frame);
+    if(document.hidden)return;
+    if(autorot)theta+=.0032;else if(!drag&&!reduced&&++idleT>360)autorot=true;
+    if(hiker){const tt=(performance.now()/16000)%1,p=loop?tt:(tt<.5?tt*2:2-2*tt);
+      const v=curve.getPointAt(Math.min(.999,Math.max(.001,p)));
+      hiker.position.set(v.x,v.y+.014,v.z);}
+    place();renderer.render(scene,cam);})();
+}
+function boot(){
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const isMobile=()=>matchMedia('(max-width:920px)').matches;
+  const mapEl=document.getElementById('map');
+
+  /* map state — populated by initMap(); everything degrades gracefully before then */
+  let map=null,markers={},pinRefs={},aqEls=[],aqData=[],fireEls=[];
+  let setSel=()=>{},fitAll=()=>{},declutter=()=>{},flyoverStart=()=>{},flyoverEnd=()=>{};
+
+  /* shared crisp tooltip */
+  const tip=document.createElement('div');tip.id='maptip';document.body.appendChild(tip);
+  mapEl.addEventListener('touchstart',()=>{tip.style.opacity=0;},{passive:true});
+  function bindTip(el,html){
+    el.addEventListener('mouseenter',()=>{tip.innerHTML=html;tip.style.opacity=1;});
+    el.addEventListener('mousemove',e=>{const x=Math.min(innerWidth-262,e.clientX+14),
+      y=Math.min(innerHeight-96,e.clientY+16);
+      tip.style.left=x+'px';tip.style.top=y+'px';});
+    el.addEventListener('mouseleave',()=>{tip.style.opacity=0;});
+    el.addEventListener('pointerdown',()=>{tip.style.opacity=0;});}
+
+  /* ── MapLibre GL: vector basemap at native device pixels — but only once the
+        container actually has dimensions (a 0×0 construct wedges the canvas at 400×300) ── */
+  function initMap(){
+  map=new maplibregl.Map({container:'map',
+    style:NIGHT_FOREST,
+    center:[-122.6,47.4],zoom:6.4,attributionControl:false,
+    pixelRatio:Math.min(2.5,window.devicePixelRatio||1), /* native density — supersampling a tile GPU is what "slow" feels like */
+    maxZoom:15.5,maxPitch:72,dragRotate:false,pitchWithRotate:false});
+  map.on('error',e=>{ /* tile hiccups are retried by maplibre — keep the console clean */
+    const m=e&&e.error&&e.error.message||'';
+    if(!/tile|Failed to fetch|AJAXError|abort/i.test(m))console.warn('[map]',m);});
+  map.touchZoomRotate.disableRotation();
+  window.__map=map; // debug/console handle
+  map.addControl(new maplibregl.AttributionControl({compact:true,
+    customAttribution:'© OpenFreeMap · © OpenMapTiles · Air © AirNow · Terrain © Mapzen–AWS'}));
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+
+  map.on('load',()=>{
+    const firstSym=(map.getStyle().layers.find(l=>l.type==='symbol')||{}).id;
+    /* terrain hillshade under the labels — real topography for a hiking map */
+    /* self-hosted WA terrain (the AWS bucket serves no CORS headers — browsers reject it) */
+    map.addSource('dem',{type:'raster-dem',encoding:'terrarium',tileSize:256,maxzoom:11,
+      tiles:[new URL('dem/{z}/{x}/{y}.png',location.href).href]});
+    map.addLayer({id:'hillshade',type:'hillshade',source:'dem',paint:{
+      'hillshade-shadow-color':'#000000','hillshade-highlight-color':'#46534a',
+      'hillshade-accent-color':'#141a17','hillshade-exaggeration':.42}},firstSym);
+    /* satellite imagery, off by default — terrain truth for route planning */
+    map.addSource('sat',{type:'raster',tileSize:256,maxzoom:19,attribution:'Imagery © Esri',
+      tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']});
+    map.addLayer({id:'sat',type:'raster',source:'sat',layout:{visibility:'none'},
+      paint:{'raster-opacity':.94,'raster-saturation':-.2,'raster-brightness-max':.85}},firstSym);
+    /* real trail routes, draped on terrain during flyover */
+    map.addSource('routes',{type:'geojson',data:{type:'FeatureCollection',
+      features:Object.entries(ROUTES).map(([id,rec])=>({type:'Feature',
+        properties:{id},geometry:{type:'LineString',coordinates:rec.pts.map(p=>[p[0],p[1]])}}))}});
+    map.addLayer({id:'route-casing',type:'line',source:'routes',
+      filter:['==',['get','id'],''],layout:{'line-cap':'round','line-join':'round'},
+      paint:{'line-color':'#07100b','line-width':6,'line-opacity':.85}});
+    map.addLayer({id:'route-glow',type:'line',source:'routes',
+      filter:['==',['get','id'],''],layout:{'line-cap':'round','line-join':'round'},
+      paint:{'line-color':'#7ee0a4','line-width':10,'line-blur':8,'line-opacity':.45}});
+    map.addLayer({id:'route-line',type:'line',source:'routes',
+      filter:['==',['get','id'],''],layout:{'line-cap':'round','line-join':'round'},
+      paint:{'line-color':'#a8f0c6','line-width':2.6}});
+    fitAll();declutter();
+    document.getElementById('maploader').classList.add('off');
+  });
+  setTimeout(()=>document.getElementById('maploader').classList.add('off'),15000);
+  /* if the vector style can't come up (offline CDN, odd embed), fall back to a dark raster */
+  setTimeout(()=>{try{
+    if(map&&!map.isStyleLoaded()&&!document.hidden){
+      map.setStyle({version:8,name:'fallback',
+        sources:{osm:{type:'raster',tileSize:256,maxzoom:19,attribution:'© OpenStreetMap',
+          tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png']}},
+        layers:[{id:'bg',type:'background',paint:{'background-color':'#0d1211'}},
+          {id:'osm',type:'raster',source:'osm',
+           paint:{'raster-opacity':.85,'raster-saturation':-.65,'raster-brightness-max':.72}}]},
+        {diff:false});} /* wholesale swap — diffing an unloaded style throws */
+  }catch(e){}},9000);
+
+  /* trip pins — DOM elements, vector-sharp, selection = class toggle */
+  OPTIONS.forEach(o=>{const s=o.rank===1?20:16;
+    const outer=document.createElement('div');            // MapLibre owns this transform
+    const el=document.createElement('div');               // we own this one (declutter nudge)
+    el.className='pinwrap'+(o.rank===1?' top':'');
+    el.style.width=s+'px';el.style.height=s+'px';el.style.transition='transform .3s';
+    el.innerHTML=`<div class="pin ${o.cls}" style="width:${s}px;height:${s}px">${o.rank}</div>`;
+    outer.appendChild(el);
+    bindTip(outer,`<b>${o.name}</b><br>${o.dist} mi · ${o.gain.toLocaleString()} ft · ${o.drive}`);
+    outer.addEventListener('click',e=>{e.stopPropagation();
+      if(isMobile()){scrollDeckTo(o.id);markSel(o.id);openSheet(o.id);}
+      else select(o.id,{fly:true,force:true});});
+    new maplibregl.Marker({element:outer,anchor:'center'}).setLngLat([o.lng,o.lat]).addTo(map);
+    markers[o.id]=el;pinRefs[o.id]={outer,inner:el,o};});
+  setSel=id=>OPTIONS.forEach(o=>markers[o.id].classList.toggle('sel',o.id===id));
+
+  /* fire pins */
+  FIRES.forEach(f=>{const el=document.createElement('div');el.className='fpin';
+    bindTip(el,`<b>${f.name}</b><br>${f.note}<br><span style="color:var(--faint)">click to zoom</span>`);
+    el.addEventListener('click',ev=>{ev.stopPropagation();
+      map.easeTo({center:[f.lng,f.lat],zoom:Math.max(map.getZoom()+1.4,9.5),
+        duration:reduced?0:750,essential:true});});
+    new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([f.lng,f.lat]).addTo(map);
+    fireEls.push(el);f.el=el;});
+
+  /* live AQI station chips — AirNow observations drawn as sharp DOM markers */
+  fetch('https://airnowgovapi.com/reportingarea/get_state?state_code=WA')
+    .then(r=>r.json()).then(rows=>{
+      const seen={};
+      rows.forEach(r=>{if(r.dataType!=='O'||!r.latitude||typeof r.aqi!=='number'||r.aqi<0)return;
+        const k=r.reportingArea;if(!seen[k]||r.aqi>seen[k].aqi)seen[k]=r;});
+      Object.values(seen).forEach(r=>{
+        const el=document.createElement('div');
+        el.className='aqchip'+(r.aqi>100?' sev':'');
+        el.style.setProperty('--c',aqiColor(r.aqi));
+        const short=r.reportingArea.split(/[-–(]/)[0].trim().split(' ').slice(0,2).join(' ');
+        el.innerHTML=`<span class="v">${r.aqi}</span><span class="nm">${short}</span>`;
+        bindTip(el,`<b>${r.reportingArea}</b><br>AQI ${r.aqi} · ${r.category} · live · click to zoom`);
+        el.addEventListener('click',ev=>{ev.stopPropagation();
+          map.easeTo({center:[r.longitude,r.latitude],zoom:Math.max(map.getZoom()+1.4,9),
+            duration:reduced?0:750,essential:true});});
+        new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([r.longitude,r.latitude]).addTo(map);
+        aqEls.push(el);aqData.push({el,lng:r.longitude,lat:r.latitude,aqi:r.aqi});});
+      declutter();
+    }).catch(()=>{});
+
+  /* ── collision handling ──
+     pins: gentle repulsion so clustered trailheads never stack;
+     chips: greedy hide, worst air first, never covering a pin or fire */
+  declutter=function(){
+    /* station names appear from z8 — chips grow, so measure after the class flips */
+    mapEl.classList.toggle('znames',map.getZoom()>=8);
+    const pts=OPTIONS.filter(o=>pinRefs[o.id].outer.style.display!=='none')
+      .map(o=>({r:pinRefs[o.id],p:map.project([o.lng,o.lat]),ox:0,oy:0,rad:o.rank===1?17:13}));
+    for(let it=0;it<40;it++)
+      for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+        const a=pts[i],b=pts[j];
+        let dx=(b.p.x+b.ox)-(a.p.x+a.ox),dy=(b.p.y+b.oy)-(a.p.y+a.oy);
+        const d=Math.hypot(dx,dy)||.01,min=a.rad+b.rad+3;
+        if(d<min){const push=(min-d)/2,ux=dx/d,uy=dy/d;
+          a.ox-=ux*push;a.oy-=uy*push;b.ox+=ux*push;b.oy+=uy*push;}}
+    pts.forEach(x=>{const m=Math.hypot(x.ox,x.oy),cap=30;
+      if(m>cap){x.ox*=cap/m;x.oy*=cap/m;}
+      x.r.inner.style.transform=(Math.abs(x.ox)+Math.abs(x.oy)<.6)?'':
+        `translate(${x.ox.toFixed(1)}px,${x.oy.toFixed(1)}px)`;});
+    const taken=pts.map(x=>({x:x.p.x+x.ox,y:x.p.y+x.oy,w:40,h:40}));
+    FIRES.forEach(f=>{if(f.el&&f.el.style.display!=='none'){
+      const p=map.project([f.lng,f.lat]);taken.push({x:p.x,y:p.y,w:16,h:16});}});
+    /* UI occlusion: never place chips under the panel, legend, chip bar, or deck */
+    const W=mapEl.clientWidth,H=mapEl.clientHeight;
+    if(isMobile()){taken.push({x:W/2,y:30,w:W*2,h:120});taken.push({x:W/2,y:H-95,w:W*2,h:230});}
+    else{taken.push({x:238,y:H/2,w:496,h:H*2});taken.push({x:W-140,y:H-105,w:300,h:230});}
+    aqData.slice().sort((a,b)=>b.aqi-a.aqi).forEach(c=>{
+      if(typeof aqiOn!=='undefined'&&!aqiOn){c.el.style.display='none';return;}
+      const p=map.project([c.lng,c.lat]);
+      c.el.style.display='';  /* show to measure the real (possibly named) size */
+      const w=(c.el.offsetWidth||30)+8,h=(c.el.offsetHeight||20)+8;
+      const hit=p.x<-40||p.y<-40||p.x>W+40||p.y>H+40||
+        taken.some(t=>Math.abs(t.x-p.x)<(t.w+w)/2&&Math.abs(t.y-p.y)<(t.h+h)/2);
+      c.el.style.display=hit?'none':'';
+      if(!hit)taken.push({x:p.x,y:p.y,w,h});});
+  };
+  map.on('moveend',()=>declutter());
+
+  /* ── 3D mountain flyover: real terrain + satellite drape + the route on the slope ── */
+  const FLY={active:false,id:null,orbiting:false,satWas:false};
+  const pill=document.getElementById('flypill');
+  pill.querySelector('.fx').addEventListener('click',e=>{e.stopPropagation();flyoverEnd();});
+  function orbitStep(){if(!FLY.active||!FLY.orbiting)return;
+    if(FLY.swept>=80){FLY.orbiting=false;return;} /* one graceful reveal arc, then rest */
+    FLY.swept+=9;
+    map.easeTo({bearing:map.getBearing()+9,duration:6500,easing:t=>t,essential:true});}
+  map.on('moveend',()=>{if(FLY.active&&FLY.orbiting)orbitStep();});
+  map.on('dragstart',()=>{FLY.orbiting=false;});
+  mapEl.addEventListener('wheel',()=>{FLY.orbiting=false;},{passive:true});
+  mapEl.addEventListener('pointerdown',()=>{FLY.orbiting=false;},{passive:true});
+  flyoverStart=function(id){
+    const o=OPTIONS.find(x=>x.id===id);if(!o)return;
+    FLY.active=true;FLY.id=id;FLY.satWas=satOn;FLY.swept=0;
+    document.body.classList.add('flying');
+    const rec=ROUTES[id];
+    const ready=map.isStyleLoaded&&map.isStyleLoaded();
+    if(ready)try{
+      ['route-casing','route-glow','route-line'].forEach(l=>{
+        if(map.getLayer(l))map.setFilter(l,['==',['get','id'],id]);});
+      if(map.getSource('dem'))map.setTerrain({source:'dem',exaggeration:1.35});
+      if(map.getLayer('sat'))map.setLayoutProperty('sat','visibility','visible');
+    }catch(e){}
+    let center=[o.lng,o.lat],zoom=12.2;
+    if(rec){const b=new maplibregl.LngLatBounds();
+      rec.pts.forEach(p=>b.extend([p[0],p[1]]));
+      const cam=map.cameraForBounds(b,{padding:isMobile()?70:{top:80,bottom:130,left:520,right:110}});
+      if(cam){center=cam.center;zoom=Math.min(13.2,cam.zoom-0.15);}}
+    pill.querySelector('b').textContent=o.name.split('—')[0].trim();
+    pill.querySelector('.fmeta').textContent=S[o.cls]+' · No. '+o.rank;
+    pill.classList.add('on');
+    /* surround HUD — each stat in its own module */
+    const sun=sunTimes(o.lat,o.lng);
+    const hudSet=(id,v,s)=>{const m=document.getElementById(id);
+      m.querySelector('.fv').textContent=v;
+      const fs=m.querySelector('.fs');if(!fs.classList.contains('fsvg'))fs.textContent=s;};
+    hudSet('fm-air',o.aqi.v+' AQI',o.aqi.cat+' · '+o.aqi.area);
+    document.getElementById('fm-air').style.setProperty('--aircol',aqiColor(o.aqi.v));
+    hudSet('fm-dist',o.dist+' mi',(rec?rec.km.toFixed(1)+' km one-way · ':'')+o.drive+' drive');
+    hudSet('fm-climb','+'+o.gain.toLocaleString()+' ft','');
+    document.querySelector('#fm-climb .fsvg').innerHTML=elevSVG(o,120);
+    hudSet('fm-light',sun.set,'sunrise '+sun.rise);
+    map.flyTo({center,zoom,pitch:62,bearing:-28,duration:reduced?0:2400,curve:1.5,essential:true});
+    FLY.orbiting=!reduced;
+    setTimeout(()=>{if(FLY.active)orbitStep();},reduced?100:2500);};
+  flyoverEnd=function(){
+    if(!FLY.active)return;
+    FLY.active=false;FLY.orbiting=false;pill.classList.remove('on');
+    document.body.classList.remove('flying');
+    if(map.isStyleLoaded&&map.isStyleLoaded())try{
+      ['route-casing','route-glow','route-line'].forEach(l=>{
+        if(map.getLayer(l))map.setFilter(l,['==',['get','id'],'']);});
+      map.setTerrain(null);
+      if(map.getLayer('sat'))map.setLayoutProperty('sat','visibility',FLY.satWas?'visible':'none');
+    }catch(e){}
+    map.easeTo({pitch:0,bearing:0,duration:reduced?0:900,essential:true});
+    setTimeout(()=>{fitAll();declutter();},reduced?60:950);};
+
+  fitAll=function(){const b=new maplibregl.LngLatBounds();
+    OPTIONS.forEach(o=>b.extend([o.lng,o.lat]));
+    map.fitBounds(b,{padding:isMobile()?{top:150,bottom:215,left:26,right:26}
+      :{top:50,left:470,bottom:70,right:70},duration:0,maxZoom:9.5});};
+  fitAll();
+  } /* end initMap */
+
+  /* construct only when the container is real; track size changes forever after */
+  let mroT;const mro=new ResizeObserver(()=>{clearTimeout(mroT);
+    mroT=setTimeout(()=>{
+      if(!map){if(mapEl.clientWidth>40&&mapEl.clientHeight>40)initMap();return;}
+      map.resize();fitAll();declutter();},130);});
+  mro.observe(mapEl);
+  if(mapEl.clientWidth>40&&mapEl.clientHeight>40)initMap();
+  else{/* some embeds zero the layout at load and starve RO — poll as a fallback */
+    const sizePoll=setInterval(()=>{
+      if(map){clearInterval(sizePoll);return;}
+      if(mapEl.clientWidth>40&&mapEl.clientHeight>40){clearInterval(sizePoll);initMap();}},350);
+    setTimeout(()=>clearInterval(sizePoll),30000);}
+
+  /* ── desktop stack: rank 1 is a hero card, the rest are rows ── */
+  const stack=document.getElementById('stack');
+  OPTIONS.forEach((o,i)=>{
+    const el=document.createElement('article');
+    el.className='card '+(o.rank===1?'hero':'row');
+    el.dataset.id=o.id;el.dataset.cls=o.cls;el.tabIndex=0;el.setAttribute('role','button');
+    el.setAttribute('aria-expanded','false');el.style.animationDelay=(i*55)+'ms';
+    el.innerHTML=(o.rank===1
+      ? `<div class="ph"><span class="badge ${o.cls}"><span class="d ${o.cls}"></span>${S[o.cls]}</span>
+           <span class="rk">${o.rank}</span>
+           <img src="${hi(o)}" alt="${o.name}" width="800" height="500" decoding="async" fetchpriority="high">
+           <span class="cred">© ${o.credit}</span>
+           <div class="cap"><h3>${o.name}</h3><div class="loc">${o.loc}</div></div></div>
+         ${statStrip(o)}`
+      : `<span class="accent"></span>
+         <div class="rbody">
+           <div class="rthumb"><img src="${lo(o.img)}" alt="" loading="lazy" decoding="async"><span class="rnum">${o.rank}</span></div>
+           <div class="rmid"><span class="rstatus ${o.cls}"><span class="d"></span>${S[o.cls]}</span>
+             <h3>${o.name}</h3>
+             <div class="rmeta"><b>${o.dist}</b> mi · <b>${o.gain.toLocaleString()}</b> ft · <b>${o.drive}</b></div></div>
+           <span class="chev">${ICO.chev}</span>
+         </div>`)
+      +`<div class="detail"><div class="dinner">${o.rank===1?'':statStrip(o)}${detailHTML(o)}</div></div>`;
+    el.addEventListener('click',()=>select(o.id,{fly:true}));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(o.id,{fly:true});}});
+    el.addEventListener('mouseenter',()=>{if(!isMobile())markers[o.id].classList.add('sel');});
+    el.addEventListener('mouseleave',()=>{if(!isMobile())markers[o.id].classList.toggle('sel',o.id===openId);});
+    stack.appendChild(el);});
+
+  /* ── mobile deck ── */
+  const deck=document.getElementById('deck');
+  OPTIONS.forEach(o=>{const el=document.createElement('div');el.className='dcard';el.dataset.id=o.id;el.dataset.cls=o.cls;
+    el.innerHTML=`<div class="dph"><img src="${lo(o.img)}" alt="" loading="lazy" decoding="async"><span class="dnum">${o.rank}</span></div>
+      <div class="db"><span class="dstatus ${o.cls}"><span class="d"></span>${S[o.cls]}</span>
+        <h4>${o.name}</h4>
+        <span class="dmeta"><b>${o.dist}</b> mi · <b>${o.drive}</b> · AQI <b class="daqi" data-trip="${o.id}" style="color:${aqiColor(o.aqi.v)}">${o.aqi.v}</b></span></div>`;
+    el.addEventListener('click',()=>openSheet(o.id));deck.appendChild(el);});
+
+  /* ── desktop select / expand ── */
+  let openId=null;
+  function select(id,{fly,force}={}){
+    openId=(openId===id&&!force)?null:id;
+    document.querySelectorAll('#stack .card').forEach(c=>{const on=c.dataset.id===openId;
+      c.classList.toggle('on',on);c.setAttribute('aria-expanded',on?'true':'false');});
+    setSel(openId);
+    try{history.replaceState(null,'',openId?'#'+openId:location.pathname+location.search);}catch(e){}
+    if(!openId){r3dUnmount();flyoverEnd();return;}
+    const o=OPTIONS.find(x=>x.id===id),card=document.querySelector(`#stack .card[data-id="${id}"]`);
+    if(card)setTimeout(()=>card.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'}),120);
+    r3dMount(card&&card.querySelector('.r3d'));
+    if(fly&&map)flyoverStart(id);}
+
+  /* ── mobile deck ↔ map sync ── */
+  let selId=OPTIONS[0].id,deckLock=false;
+  function markSel(id){selId=id;
+    deck.querySelectorAll('.dcard').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+    setSel(id);
+    const o=OPTIONS.find(x=>x.id===id);if(!o||!map)return;
+    const z=Math.max(map.getZoom(),9);
+    reduced?map.jumpTo({center:[o.lng,o.lat],zoom:z,offset:[0,-70]})
+      :map.flyTo({center:[o.lng,o.lat],zoom:z,offset:[0,-70],curve:1.38,speed:1.2,essential:true});}
+  function centeredCard(){const r=deck.getBoundingClientRect(),cx=r.left+r.width/2;let best=null,bd=1e9;
+    deck.querySelectorAll('.dcard').forEach(c=>{const cr=c.getBoundingClientRect(),d=Math.abs(cr.left+cr.width/2-cx);
+      if(d<bd){bd=d;best=c;}});return best;}
+  let st;deck.addEventListener('scroll',()=>{if(deckLock)return;clearTimeout(st);
+    st=setTimeout(()=>{const c=centeredCard();if(c&&c.dataset.id!==selId)markSel(c.dataset.id);},90);},{passive:true});
+  function scrollDeckTo(id){const c=deck.querySelector(`.dcard[data-id="${id}"]`);if(!c)return;deckLock=true;
+    c.scrollIntoView({inline:'center',block:'nearest',behavior:reduced?'auto':'smooth'});
+    setTimeout(()=>deckLock=false,460);}
+
+  /* ── mobile detail sheet ── */
+  const sheet=document.getElementById('sheet'),sc=document.getElementById('sheetContent');
+  function openSheet(id){const o=OPTIONS.find(x=>x.id===id);selId=id;
+    sc.innerHTML=`<button class="sclose" aria-label="Close">✕</button>
+      <div class="shero"><img src="${hi(o)}" alt="${o.name}"><span class="cred">© ${o.credit}</span></div>
+      <div class="shead"><div class="sstatus ${o.cls==='go'?'go':o.cls}" style="color:var(--${o.cls==='go'?'clear':o.cls==='permit'?'permit':'ember'})">
+          <span class="d"></span>${S[o.cls]} · No. ${o.rank}</div>
+        <h2>${o.name}</h2><div class="sloc">${o.loc}</div></div>
+      <div class="sstrip">${statStrip(o)}</div>
+      ${detailHTML(o)}`;
+    sc.querySelector('.sclose').addEventListener('click',closeSheet);
+    sheet.classList.add('open');document.body.style.overflow='hidden';
+    try{history.replaceState(null,'','#'+id);}catch(e){}
+    if(map)flyoverStart(id);
+    setTimeout(()=>r3dMount(sc.querySelector('.r3d')),80);}
+  function closeSheet(){sheet.classList.remove('open');document.body.style.overflow='';r3dUnmount();
+    try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+  sheet.querySelector('.backdrop').addEventListener('click',closeSheet);
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();}});
+  let sy=0,drag=false;const sbody=sheet.querySelector('.sbody');
+  sheet.querySelector('.handle').addEventListener('pointerdown',e=>{drag=true;sy=e.clientY;sbody.style.transition='none';
+    sheet.querySelector('.handle').setPointerCapture(e.pointerId);});
+  window.addEventListener('pointermove',e=>{if(!drag)return;const dy=Math.max(0,e.clientY-sy);
+    sbody.style.transform=`translateY(${dy}px)`;});
+  window.addEventListener('pointerup',e=>{if(!drag)return;drag=false;sbody.style.transition='';
+    const dy=e.clientY-sy;sbody.style.transform='';if(dy>90)closeSheet();});
+
+  /* ── filters ── */
+  const seg=document.getElementById('seg'),slider=document.getElementById('slider');
+  seg.querySelectorAll('button').forEach(b=>{const f=b.dataset.f;
+    const n=f==='all'?OPTIONS.length:OPTIONS.filter(o=>o.cls===f).length;
+    b.querySelector('.count').textContent=n;if(!n)b.style.opacity=.45;});
+  function moveSlider(b){if(!b)return;slider.style.width=b.offsetWidth+'px';slider.style.transform=`translateX(${b.offsetLeft-4}px)`;}
+  function applyFilter(f){
+    OPTIONS.forEach(o=>{const show=f==='all'||o.cls===f;
+      const c=document.querySelector(`#stack .card[data-id="${o.id}"]`);if(c)c.style.display=show?'':'none';
+      const d=deck.querySelector(`.dcard[data-id="${o.id}"]`);if(d)d.style.display=show?'':'none';
+      const pr=pinRefs[o.id];if(pr)pr.outer.style.display=show?'':'none';});
+    declutter();
+    seg.querySelectorAll('button').forEach(b=>{const on=b.dataset.f===f;
+      b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+    document.querySelectorAll('#mtop .mchip[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+    moveSlider(seg.querySelector('button.on'));}
+  seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();applyFilter(b.dataset.f);}));
+  document.querySelectorAll('#mtop .mchip[data-f]').forEach(b=>b.addEventListener('click',()=>applyFilter(b.dataset.f)));
+  requestAnimationFrame(()=>moveSlider(seg.querySelector('button.on')));
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>moveSlider(seg.querySelector('button.on')));
+
+  /* ── layer toggles ── */
+  const aqiBtn=document.getElementById('aqiBtn'),aqiBtnM=document.getElementById('aqiBtnM'),
+        fireRow=document.getElementById('fireRow'),fireBtnM=document.getElementById('fireBtnM');
+  let aqiOn=true;
+  function toggleAqi(){aqiOn=!aqiOn;
+    aqiBtn.classList.toggle('on',aqiOn);aqiBtn.classList.toggle('off',!aqiOn);
+    aqiBtn.setAttribute('aria-pressed',aqiOn);aqiBtn.querySelector('.lbl').textContent=aqiOn?'On':'Off';
+    aqiBtnM.classList.toggle('on',aqiOn);aqiBtnM.classList.toggle('off',!aqiOn);
+    aqEls.forEach(el=>el.style.display=aqiOn?'':'none');
+    if(aqiOn)declutter();}
+  aqiBtn.addEventListener('click',toggleAqi);aqiBtnM.addEventListener('click',toggleAqi);
+
+  let firesOn=true;
+  function toggleFires(){firesOn=!firesOn;
+    fireRow.classList.toggle('off',!firesOn);
+    fireBtnM.classList.toggle('on',firesOn);fireBtnM.classList.toggle('off',!firesOn);
+    fireEls.forEach(el=>el.style.display=firesOn?'':'none');
+    declutter();}
+  fireRow.addEventListener('click',toggleFires);fireBtnM.addEventListener('click',toggleFires);
+
+  const satRow=document.getElementById('satRow'),satBtnM=document.getElementById('satBtnM');
+  let satOn=false;
+  function toggleSat(){satOn=!satOn;
+    satRow.classList.toggle('off',!satOn);
+    satBtnM.classList.toggle('on',satOn);satBtnM.classList.toggle('off',!satOn);
+    if(map&&map.getLayer('sat'))map.setLayoutProperty('sat','visibility',satOn?'visible':'none');}
+  satRow.addEventListener('click',toggleSat);satBtnM.addEventListener('click',toggleSat);
+
+  /* keyboard: ↑/↓ or j/k walk the ranked list · Esc collapses */
+  window.addEventListener('keydown',e=>{
+    if(isMobile()||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='Escape'){if(openId)select(openId);return;}
+    const down=e.key==='ArrowDown'||e.key==='j',up=e.key==='ArrowUp'||e.key==='k';
+    if(!down&&!up)return;
+    e.preventDefault();
+    const vis=OPTIONS.filter(o=>{const c=document.querySelector(`#stack .card[data-id="${o.id}"]`);
+      return c&&c.style.display!=='none';});
+    if(!vis.length)return;
+    const i=vis.findIndex(o=>o.id===openId),d=down?1:-1;
+    const next=i<0?(down?vis[0]:vis[vis.length-1]):vis[(i+d+vis.length)%vis.length];
+    select(next.id,{fly:true,force:true});});
+
+  /* deep links: #hikeid opens that trip */
+  const initial=location.hash.slice(1);
+  if(initial&&OPTIONS.some(o=>o.id===initial))
+    setTimeout(()=>{isMobile()?(scrollDeckTo(initial),markSel(initial),openSheet(initial))
+      :select(initial,{fly:true,force:true});},700);
+
+  if(isMobile())markSel(selId);
+  let rz;window.addEventListener('resize',()=>{clearTimeout(rz);
+    rz=setTimeout(()=>{fitAll();moveSlider(seg.querySelector('button.on'));},250);});
+
+  /* live AQI refresh — all trips in parallel; baked Aug-15 values stay if unreachable */
+  Promise.allSettled(OPTIONS.map(async o=>{
+    const r=await fetch('https://airnowgovapi.com/reportingarea/get',{method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:`latitude=${o.lat}&longitude=${o.lng}&stateCode=WA&maxDistance=60`});
+    if(!r.ok)return;
+    const rows=await r.json();
+    const ob=rows.find(x=>x.dataType==='O'&&typeof x.aqi==='number'&&x.aqi>=0);
+    if(!ob)return;
+    o.aqi={v:ob.aqi,cat:ob.category,area:ob.reportingArea};
+    document.querySelectorAll(`.aqis[data-trip="${o.id}"]`).forEach(el=>{
+      el.title=`${o.aqi.area} · ${o.aqi.cat} · live`;
+      const b=el.querySelector('b');b.textContent=o.aqi.v;b.style.color=aqiColor(o.aqi.v);});
+    document.querySelectorAll(`.daqi[data-trip="${o.id}"]`).forEach(b=>{
+      b.textContent=o.aqi.v;b.style.color=aqiColor(o.aqi.v);});
+  }));
+}
+if(document.readyState!=='loading')setTimeout(boot,0);else window.addEventListener('DOMContentLoaded',()=>setTimeout(boot,0));
+</script>
+</body>
+</html>
