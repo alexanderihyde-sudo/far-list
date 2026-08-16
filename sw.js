@@ -1,6 +1,6 @@
 /* Far List service worker — shell precache + sensible runtime caching.
    Live data (AirNow, Open-Meteo) always network-first so numbers stay honest. */
-const VERSION = 'far-list-v1';
+const VERSION = 'far-list-v2-202608160154';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
                './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
@@ -32,7 +32,12 @@ self.addEventListener('fetch', e => {
       })));
     return;
   }
-  // shell: cache first with network fallback-refresh
+  // navigations: network first, cached shell when offline
+  if (e.request.mode === 'navigate') {
+    e.respondWith(fetch(e.request).catch(() => caches.match('./index.html')));
+    return;
+  }
+  // shell: cache first with network fallback
   if (url.origin === location.origin) {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
   }

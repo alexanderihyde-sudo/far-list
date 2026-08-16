@@ -12,6 +12,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Far List">
+<link rel="canonical" href="https://alexanderihyde-sudo.github.io/far-list/">
+<meta property="og:title" content="The Far List">
+<meta property="og:description" content="Washington backpacking overnights ranked for clean air — live AQI, 3D trail flyovers, mountain weather.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alexanderihyde-sudo.github.io/far-list/">
+<meta property="og:image" content="https://alexanderihyde-sudo.github.io/far-list/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://alexanderihyde-sudo.github.io/far-list/og.png">
 <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="preconnect" href="https://elevation-tiles-prod.s3.amazonaws.com" crossorigin>
@@ -114,6 +122,14 @@
   @media (max-width:920px){#flypill{top:auto;bottom:calc(214px + env(safe-area-inset-bottom))}
     #flypill .fmeta{display:none}}
   body.flying .aqchip,body.flying .fpin{display:none!important}
+  /* during flight, overview chrome yields the stage */
+  body.flying #legend,body.flying #maploader{opacity:0;pointer-events:none;transition:opacity .35s}
+  #flyhud{max-height:calc(100dvh - 190px);overflow-y:auto;scrollbar-width:none}
+  #flyhud::-webkit-scrollbar{display:none}
+  @media (min-width:921px) and (max-height:860px){
+    .fmod{padding:8px 12px;min-width:136px}
+    .fmod .fv{font-size:17px}
+    .fmod .fsvg svg{height:16px}}
   /* surround HUD — one stat per module, right rail on desktop */
   #flyhud{position:fixed;z-index:9;right:18px;top:50%;transform:translateY(-50%);
     display:flex;flex-direction:column;gap:10px;pointer-events:none}
@@ -146,6 +162,7 @@
   #maploader span{width:6px;height:6px;border-radius:50%;background:var(--clear);
     box-shadow:0 0 8px var(--clear);animation:ember 1.6s ease-in-out infinite}
   #maploader.off{opacity:0}
+  @media (max-width:920px){#maploader{bottom:auto;top:64px}}
 
   /* pins */
   .pinwrap{position:relative;display:grid;place-items:center}
@@ -461,6 +478,7 @@
 
 <!-- ── desktop ─────────────────────────────────────── -->
 <aside id="panel">
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">The Far List — Washington backpacking overnights ranked for clean air</h1>
   <div class="pbar">
     <span class="mark"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M1 11 L6 3 L9 7.5 L12 1 L19 11"/></svg>FAR LIST</span>
     <span class="pbar-right" title="Rankings, chips and stations refresh from AirNow on load"><span class="livedot"></span>AirNow live</span>
