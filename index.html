@@ -472,6 +472,109 @@
     .pbar{padding:12px 20px 8px}
     .pfoot{padding:11px 22px 13px}
   }
+
+  /* ── iOS app shell (mobile) ─────────────────────── */
+  #tabbar,.appscreen{display:none}
+  @media (max-width:920px){
+    #tabbar{display:flex;position:fixed;z-index:30;left:0;right:0;bottom:0;
+      height:calc(58px + env(safe-area-inset-bottom));padding:0 6px env(safe-area-inset-bottom);
+      background:rgba(10,14,12,.88);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+      border-top:1px solid var(--line2)}
+    #tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:3px;background:none;border:none;font:inherit;color:var(--faint);cursor:pointer;
+      transition:color .2s;padding:6px 0 8px;-webkit-tap-highlight-color:transparent}
+    #tabbar button svg{width:23px;height:23px;stroke:currentColor;fill:none;
+      stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    #tabbar button span{font-size:9.5px;font-weight:600;letter-spacing:.03em}
+    #tabbar button.on{color:var(--clear)}
+    #tabbar button:active{transform:scale(.94)}
+    /* screens */
+    .appscreen{position:fixed;z-index:25;inset:0 0 calc(58px + env(safe-area-inset-bottom)) 0;
+      overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--void);
+      padding:calc(14px + env(safe-area-inset-top)) 14px 24px}
+    body[data-tab="search"] #screen-search,body[data-tab="list"] #screen-list,
+    body[data-tab="favs"] #screen-favs,body[data-tab="profile"] #screen-profile{display:block}
+    /* map-screen chrome hides on other tabs */
+    body:not([data-tab="map"]) #mtop,body:not([data-tab="map"]) #deck,
+    body:not([data-tab="map"]) #flypill,body:not([data-tab="map"]) #flyhud,
+    body:not([data-tab="map"]) #maploader{display:none!important}
+    /* map-tab offsets clear the bar */
+    #deck{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+    #flypill{bottom:calc(272px + env(safe-area-inset-bottom))}
+    #flyhud{bottom:calc(320px + env(safe-area-inset-bottom))}
+    /* list screen hosts the panel */
+    body[data-tab="list"] #panel{display:flex!important;position:static;width:100%;
+      max-height:none;margin:0;border:none;border-radius:0;box-shadow:none;background:transparent;
+      backdrop-filter:none;-webkit-backdrop-filter:none}
+    body[data-tab="list"] #stack{overflow:visible;mask-image:none;-webkit-mask-image:none;padding:12px 2px}
+    body[data-tab="list"] .pbar{padding:4px 6px 10px}
+    body[data-tab="list"] .seg{margin:0 4px}
+    body[data-tab="list"] .pfoot{padding:14px 8px}
+    .scr-head h2{font-family:var(--serif);font-size:30px;font-weight:400;letter-spacing:-.02em;
+      margin:6px 6px 16px}
+    /* search */
+    .searchbox{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);
+      border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin:0 2px}
+    .searchbox svg{width:17px;height:17px;stroke:var(--muted);fill:none;stroke-width:1.8;
+      stroke-linecap:round;flex:none}
+    .searchbox input{flex:1;background:none;border:none;outline:none;font:inherit;
+      font-size:15px;color:var(--ink)}
+    .searchbox input::placeholder{color:var(--faint)}
+    .searchchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 2px}
+    .searchchips::-webkit-scrollbar{display:none}
+    .searchchips button{flex:none;background:rgba(255,255,255,.05);border:1px solid var(--line2);
+      border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;font-weight:600;
+      color:var(--ink2);cursor:pointer}
+    .searchchips button:active{transform:scale(.95)}
+    /* shared row list (search results, favorites) */
+    .rowlist{display:flex;flex-direction:column;gap:10px;padding:6px 2px}
+    .approw{display:grid;grid-template-columns:64px 1fr auto auto;gap:10px;align-items:center;
+      background:var(--raise);border:1px solid var(--line2);border-radius:14px;padding:9px;
+      cursor:pointer;transition:background .2s,transform .12s}
+    .approw:active{transform:scale(.985)}
+    .approw img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#141917}
+    .approw .t{min-width:0}
+    .approw .t b{display:block;font-family:var(--serif);font-size:16.5px;font-weight:400;
+      line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+    .approw .t span{font-size:11px;color:var(--muted)}
+    .approw .aq{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;
+      padding:4px 9px;border-radius:8px;border:1px solid currentColor}
+    .fav{background:none;border:none;padding:8px;cursor:pointer;color:var(--faint);
+      transition:color .2s,transform .15s;-webkit-tap-highlight-color:transparent}
+    .fav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;
+      stroke-linejoin:round}
+    .fav.on{color:#ff7a8a}
+    .fav.on svg{fill:currentColor}
+    .fav:active{transform:scale(1.25)}
+    .emptystate{display:flex;flex-direction:column;align-items:center;gap:8px;
+      padding:70px 20px;text-align:center;color:var(--muted)}
+    .emptystate svg{width:40px;height:40px;stroke:var(--faint);fill:none;stroke-width:1.5}
+    .emptystate b{font-family:var(--serif);font-size:19px;font-weight:400;color:var(--ink2)}
+    .emptystate span{font-size:12.5px;max-width:26ch;line-height:1.5}
+    /* profile */
+    .pro-card{display:flex;align-items:center;gap:14px;background:var(--raise);
+      border:1px solid var(--line2);border-radius:16px;padding:16px;margin:0 2px}
+    .pro-ava{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+      background:rgba(126,224,164,.14);border:1px solid rgba(126,224,164,.4);
+      font-family:var(--serif);font-size:24px;color:var(--clear)}
+    .pro-card b{display:block;font-size:14.5px}
+    .pro-card span{font-size:11.5px;color:var(--muted)}
+    .pro-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 2px}
+    .pro-stat{background:var(--raise);border:1px solid var(--line2);border-radius:14px;
+      padding:14px 8px;text-align:center}
+    .pro-stat b{display:block;font-family:var(--serif);font-size:24px;font-weight:400}
+    .pro-stat span{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+    .pro-sec{background:var(--raise);border:1px solid var(--line2);border-radius:16px;
+      padding:15px;margin:12px 2px 0}
+    .pro-sec>b{display:block;font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+      color:var(--faint);margin-bottom:10px}
+    #proAqiGrad{height:8px;border-radius:5px;
+      background:linear-gradient(90deg,var(--g-good),var(--g-mod),var(--g-usg),var(--g-unh),var(--g-vun),var(--g-haz))}
+    .pro-scale{display:flex;justify-content:space-between;font-size:9px;color:var(--faint);margin-top:5px}
+    .pro-note{display:block;font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}
+    /* sheet must clear the tab bar */
+    #sheet .sbody{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition-duration:.01ms!important}
     .card:hover .ph img,.card:hover .rthumb img{transform:none}
@@ -513,6 +616,52 @@
 </div>
 <div id="deck"></div>
 <div id="sheet"><div class="backdrop"></div><div class="sbody"><div class="handle"><span class="bar"></span></div><div id="sheetContent"></div></div></div>
+
+<!-- app screens (mobile) -->
+<section class="appscreen" id="screen-search" aria-label="Search">
+  <div class="scr-head"><h2>Search</h2></div>
+  <div class="searchbox"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg>
+    <input id="searchInput" type="search" placeholder="Hike, lake, region…" autocomplete="off"></div>
+  <div class="searchchips">
+    <button data-q="go">No permit</button><button data-q="lake">Lakes</button>
+    <button data-q="coast">Coast</button><button data-q="olympics">Olympics</button>
+    <button data-q="rainier">Rainier</button></div>
+  <div id="searchResults" class="rowlist"></div>
+</section>
+<section class="appscreen" id="screen-list" aria-label="Ranked list"></section>
+<section class="appscreen" id="screen-favs" aria-label="Favorites">
+  <div class="scr-head"><h2>Favorites</h2></div>
+  <div id="favList" class="rowlist"></div>
+  <div id="favEmpty" class="emptystate">
+    <svg viewBox="0 0 24 24"><path d="M12 20.5C6 16 3 12.6 3 9.3 3 6.9 4.9 5 7.3 5c1.7 0 3.2.9 4.1 2.3l.6 1 .6-1C13.5 5.9 15 5 16.7 5 19.1 5 21 6.9 21 9.3c0 3.3-3 6.7-9 11.2z"/></svg>
+    <b>No favorites yet</b><span>Tap the heart on any hike to save it here.</span></div>
+</section>
+<section class="appscreen" id="screen-profile" aria-label="Profile">
+  <div class="scr-head"><h2>Profile</h2></div>
+  <div class="pro-card"><div class="pro-ava">A</div>
+    <div><b>Trip window</b><span>Sun Aug 16 – Tue Aug 18 · Washington</span></div></div>
+  <div class="pro-grid">
+    <div class="pro-stat"><b id="proFavs">0</b><span>favorites</span></div>
+    <div class="pro-stat"><b>19</b><span>overnights</span></div>
+    <div class="pro-stat"><b>8</b><span>no-permit</span></div>
+  </div>
+  <div class="pro-sec"><b>Air quality</b><div id="proAqiGrad"></div>
+    <div class="pro-scale"><span>0</span><span>100</span><span>200</span><span>300+</span></div>
+    <span class="pro-note">Chips and rankings refresh from AirNow each launch.</span></div>
+  <div class="pro-sec"><b>About</b>
+    <span class="pro-note">Routes © OpenStreetMap contributors · elevation © Open-Meteo / Copernicus ·
+    map © OpenFreeMap / OpenMapTiles · imagery © Esri · air © AirNow · terrain © Mapzen–AWS.
+    Fire pins approximate. Burn ban: stoves only.</span></div>
+</section>
+
+<!-- iOS tab bar (mobile) -->
+<nav id="tabbar" aria-label="App sections">
+  <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg><span>Search</span></button>
+  <button data-tab="map" class="on"><svg viewBox="0 0 24 24"><path d="M9 4 3.6 6v14L9 18l6 2 5.4-2V4L15 6 9 4zM9 4v14M15 6v14"/></svg><span>Map</span></button>
+  <button data-tab="list"><svg viewBox="0 0 24 24"><path d="M8.5 6H20M8.5 12H20M8.5 18H20"/><circle cx="4.6" cy="6" r="1.2"/><circle cx="4.6" cy="12" r="1.2"/><circle cx="4.6" cy="18" r="1.2"/></svg><span>List</span></button>
+  <button data-tab="favs"><svg viewBox="0 0 24 24"><path d="M12 20.5C6 16 3 12.6 3 9.3 3 6.9 4.9 5 7.3 5c1.7 0 3.2.9 4.1 2.3l.6 1 .6-1C13.5 5.9 15 5 16.7 5 19.1 5 21 6.9 21 9.3c0 3.3-3 6.7-9 11.2z"/></svg><span>Saved</span></button>
+  <button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><span>Profile</span></button>
+</nav>
 
 <!-- 3D flyover info pill + surround HUD -->
 <div id="flypill" role="status"><span class="fdot"></span><b></b><span class="fmeta tnum"></span><button class="fdive" title="Dive to the trail's end">◎ lake</button><button class="fx" aria-label="Exit 3D view">✕</button></div>
@@ -1434,6 +1583,68 @@ function boot(){
     select(next.id,{fly:true,force:true});});
 
   /* deep links: #hikeid opens that trip */
+  /* ── app shell: tabs, search, favorites, prefetch ── */
+  const FAVS=new Set(JSON.parse(localStorage.getItem('farlist-favs')||'[]'));
+  const saveFavs=()=>{localStorage.setItem('farlist-favs',JSON.stringify([...FAVS]));
+    const n=document.getElementById('proFavs');if(n)n.textContent=FAVS.size;};
+  const heartSVG='<svg viewBox="0 0 24 24"><path d="M12 20.5C6 16 3 12.6 3 9.3 3 6.9 4.9 5 7.3 5c1.7 0 3.2.9 4.1 2.3l.6 1 .6-1C13.5 5.9 15 5 16.7 5 19.1 5 21 6.9 21 9.3c0 3.3-3 6.7-9 11.2z"/></svg>';
+  function favBtn(id){const b=document.createElement('button');b.className='fav'+(FAVS.has(id)?' on':'');
+    b.innerHTML=heartSVG;b.setAttribute('aria-label','Save hike');
+    b.addEventListener('click',e=>{e.stopPropagation();
+      FAVS.has(id)?FAVS.delete(id):FAVS.add(id);
+      b.classList.toggle('on',FAVS.has(id));saveFavs();renderFavs();
+      document.querySelectorAll('.fav[data-fav="'+id+'"]').forEach(x=>{
+        if(x!==b)x.classList.toggle('on',FAVS.has(id));});});
+    b.dataset.fav=id;return b;}
+  function appRow(o){const r=document.createElement('div');r.className='approw';
+    r.innerHTML=`<img src="${lo(o.img)}" alt="" loading="lazy"
+        onerror="this.onerror=null;this.src='${o.img}'">
+      <div class="t"><b>${o.name}</b><span>${o.loc} · ${o.dist} mi · ${o.drive}</span></div>
+      <span class="aq tnum" style="color:${aqiColor(o.aqi.v)}">${o.aqi.v}</span>`;
+    r.appendChild(favBtn(o.id));
+    r.addEventListener('click',()=>{if(isMobile())openSheet(o.id);else select(o.id,{fly:true,force:true});});
+    return r;}
+  function renderFavs(){const box=document.getElementById('favList');if(!box)return;
+    box.innerHTML='';const favs=OPTIONS.filter(o=>FAVS.has(o.id));
+    favs.forEach(o=>box.appendChild(appRow(o)));
+    document.getElementById('favEmpty').style.display=favs.length?'none':'flex';}
+  function renderSearch(q){const box=document.getElementById('searchResults');if(!box)return;
+    box.innerHTML='';q=(q||'').toLowerCase().trim();
+    const hits=OPTIONS.filter(o=>{
+      if(!q)return true;
+      if(q==='go')return o.cls==='go';
+      const hay=(o.name+' '+o.loc+' '+o.why).toLowerCase();
+      return hay.indexOf(q)>-1;});
+    hits.forEach(o=>box.appendChild(appRow(o)));
+    if(!hits.length)box.innerHTML='<div class="emptystate"><b>No matches</b><span>Try a lake, a range, or “no permit”.</span></div>';}
+  const sInput=document.getElementById('searchInput');
+  if(sInput){sInput.addEventListener('input',()=>renderSearch(sInput.value));
+    document.querySelectorAll('.searchchips button').forEach(b=>
+      b.addEventListener('click',()=>{sInput.value=b.dataset.q==='go'?'go':b.dataset.q;
+        renderSearch(sInput.value);}));}
+  function setTab(t){document.body.dataset.tab=t;
+    document.querySelectorAll('#tabbar button').forEach(b=>
+      b.classList.toggle('on',b.dataset.tab===t));
+    if(t==='map'&&map){setTimeout(()=>{map.resize();},60);}
+    if(t==='search')renderSearch(sInput?sInput.value:'');
+    if(t==='favs')renderFavs();}
+  document.querySelectorAll('#tabbar button').forEach(b=>
+    b.addEventListener('click',()=>setTab(b.dataset.tab)));
+  document.body.dataset.tab='map';
+  saveFavs();renderFavs();renderSearch('');
+  /* hearts in the sheet header too */
+  const _openSheet=openSheet;
+  openSheet=function(id){_openSheet(id);
+    const head=document.querySelector('#sheet .shead');
+    if(head&&!head.querySelector('.fav')){const fb=favBtn(id);
+      fb.style.cssText='position:absolute;right:8px;top:2px';
+      head.style.position='relative';head.appendChild(fb);}};
+
+  /* speed: warm the heavy pieces while the user reads the list */
+  const idle=window.requestIdleCallback||function(f){setTimeout(f,1200);};
+  idle(()=>{ensureThree();});
+  setTimeout(()=>{OPTIONS.forEach(o=>ensureWx(o));},2500);
+
   const initial=location.hash.slice(1);
   if(initial&&OPTIONS.some(o=>o.id===initial))
     setTimeout(()=>{isMobile()?(scrollDeckTo(initial),markSel(initial),openSheet(initial))
