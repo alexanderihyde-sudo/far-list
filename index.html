@@ -1004,9 +1004,11 @@ function boot(){
     document.getElementById('maploader').classList.add('off');
   });
   setTimeout(()=>document.getElementById('maploader').classList.add('off'),15000);
-  /* if the vector style can't come up (offline CDN, odd embed), fall back to a dark raster */
+  /* if the vector style can't come up (offline CDN, odd embed), fall back to a dark raster.
+     Keyed on style PARSE, not isStyleLoaded() — that stays false while mere tiles stream. */
+  let styleParsed=false;map.once('styledata',()=>{styleParsed=true;});
   setTimeout(()=>{try{
-    if(map&&!map.isStyleLoaded()&&!document.hidden){
+    if(map&&!styleParsed&&!document.hidden){
       map.setStyle({version:8,name:'fallback',
         sources:{osm:{type:'raster',tileSize:256,maxzoom:19,attribution:'© OpenStreetMap',
           tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png']}},
@@ -1117,13 +1119,17 @@ function boot(){
     FLY.active=true;FLY.id=id;FLY.satWas=satOn;FLY.swept=0;
     document.body.classList.add('flying');
     const rec=ROUTES[id];
-    const ready=map.isStyleLoaded&&map.isStyleLoaded();
-    if(ready)try{
+    /* attempt always — isStyleLoaded() lies false while any tile streams, which is most of the time */
+    const applyScene=()=>{
       ['route-casing','route-glow','route-line'].forEach(l=>{
         if(map.getLayer(l))map.setFilter(l,['==',['get','id'],id]);});
       if(map.getSource('dem'))map.setTerrain({source:'dem',exaggeration:1.35});
       if(map.getLayer('sat'))map.setLayoutProperty('sat','visibility','visible');
-    }catch(e){}
+      return true;};
+    let applied=false;
+    try{applied=applyScene();}catch(e){}
+    if(!applied)map.once('styledata',()=>{ /* style parsed after the click — apply then */
+      if(FLY.active&&FLY.id===id)try{applyScene();}catch(e){}});
     let center=[o.lng,o.lat],zoom=12.2;
     if(rec){const b=new maplibregl.LngLatBounds();
       rec.pts.forEach(p=>b.extend([p[0],p[1]]));
@@ -1155,7 +1161,7 @@ function boot(){
     if(!FLY.active)return;
     FLY.active=false;FLY.orbiting=false;pill.classList.remove('on');
     document.body.classList.remove('flying');
-    if(map.isStyleLoaded&&map.isStyleLoaded())try{
+    try{
       ['route-casing','route-glow','route-line'].forEach(l=>{
         if(map.getLayer(l))map.setFilter(l,['==',['get','id'],'']);});
       map.setTerrain(null);
