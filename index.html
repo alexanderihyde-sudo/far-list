@@ -295,6 +295,19 @@
   a.gmap:active{transform:scale(.97)}
   a.gmap svg{width:13px;height:13px;stroke:var(--muted);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
+  /* ── weather (Open-Meteo, at destination elevation) ── */
+  .wx{margin-top:15px;border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+  .wx .wxrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line2)}
+  .wx .wxday{background:rgba(10,14,13,.6);padding:10px 12px}
+  .wx .wxd{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .wx .wxi{margin:7px 0 5px}
+  .wx .wxi svg{width:20px;height:20px;stroke:var(--ink2);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .wx .wxt{font-size:13px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .wx .wxt small{color:var(--muted);font-weight:400;margin-left:4px}
+  .wx .wxp{font-size:10px;color:var(--glaze,#63a0b8);margin-top:3px;font-variant-numeric:tabular-nums}
+  .wx .wxcap{padding:7px 12px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .wx .wxload{padding:13px;font-size:11px;color:var(--faint);letter-spacing:.06em}
+
   /* ── 3D trail render ── */
   .r3d{position:relative;margin-top:15px;aspect-ratio:16/9.5;border:1px solid var(--line2);border-radius:12px;
     overflow:hidden;background:
@@ -469,6 +482,7 @@
 <div id="flypill" role="status"><span class="fdot"></span><b></b><span class="fmeta tnum"></span><button class="fx" aria-label="Exit 3D view">✕</button></div>
 <div id="flyhud" aria-hidden="true">
   <div class="fmod" id="fm-air"><label>Air · live</label><div class="fv tnum"></div><div class="fs"></div></div>
+  <div class="fmod" id="fm-wx"><label>Weather · Sun 16</label><div class="fv tnum">—</div><div class="fs"></div></div>
   <div class="fmod" id="fm-dist"><label>Distance</label><div class="fv tnum"></div><div class="fs"></div></div>
   <div class="fmod" id="fm-climb"><label>Climb</label><div class="fv tnum"></div><div class="fs fsvg"></div></div>
   <div class="fmod" id="fm-light"><label>Light · Aug 16</label><div class="fv tnum"></div><div class="fs"></div></div>
@@ -728,6 +742,42 @@ function statStrip(o,pad){
     <span class="stat">${ICO.gain}<b class="tnum">${o.gain.toLocaleString()}</b> ft</span>
     <span class="stat">${ICO.drive}<b>${o.drive}</b></span>
     <span class="elev">${elevSVG(o,58)}</span></div>`;}
+/* ── weather: Open-Meteo daily forecast for Aug 16–18 at the destination ── */
+const WX={};
+const WXKIND=c=>c===0?['clear','Clear']:c<=2?['part','Partly sunny']:c===3?['cloud','Overcast']
+  :c<=48?['fog','Fog']:c<=57?['rain','Drizzle']:c<=67?['rain','Rain']:c<=77?['snow','Snow']
+  :c<=82?['rain','Showers']:c<=86?['snow','Snow showers']:['storm','Thunderstorm'];
+const WXICO={
+ clear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg>',
+ part:'<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.4"/><path d="M9 2.6v1.8M2.6 9h1.8M4.4 4.4l1.3 1.3M13.6 4.4l-1.3 1.3"/><path d="M10.5 20h8a3.2 3.2 0 0 0 .4-6.4A4.6 4.6 0 0 0 10 12a4.3 4.3 0 0 0-.9 7.7"/></svg>',
+ cloud:'<svg viewBox="0 0 24 24"><path d="M6.5 19h11a3.6 3.6 0 0 0 .5-7.2A5.2 5.2 0 0 0 8 9.5 4.5 4.5 0 0 0 6.5 19z"/></svg>',
+ fog:'<svg viewBox="0 0 24 24"><path d="M4 10h16M6 13.5h12M8 17h8"/></svg>',
+ rain:'<svg viewBox="0 0 24 24"><path d="M6.5 15h11a3.6 3.6 0 0 0 .5-7.2A5.2 5.2 0 0 0 8 5.5 4.5 4.5 0 0 0 6.5 15z"/><path d="M8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/></svg>',
+ snow:'<svg viewBox="0 0 24 24"><path d="M6.5 14h11a3.6 3.6 0 0 0 .5-7.2A5.2 5.2 0 0 0 8 4.5 4.5 4.5 0 0 0 6.5 14z"/><path d="M9 17.6v.01M12.5 19.6v.01M16 17.6v.01"/></svg>',
+ storm:'<svg viewBox="0 0 24 24"><path d="M6.5 13h11a3.6 3.6 0 0 0 .5-7.2A5.2 5.2 0 0 0 8 3.5 4.5 4.5 0 0 0 6.5 13z"/><path d="M13 14.5l-2.6 3.7h3l-2 3.8"/></svg>'};
+function ensureWx(o){
+  if(WX[o.id])return Promise.resolve(WX[o.id]);
+  return fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lng}`+
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max`+
+    `&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles`+
+    `&start_date=2026-08-16&end_date=2026-08-18`)
+    .then(r=>r.json()).then(j=>{WX[o.id]=j;return j;}).catch(()=>null);}
+function wxHTML(o,j){
+  if(!j||!j.daily)return '<div class="wxload">forecast unavailable offline</div>';
+  const d=j.daily;
+  const tiles=d.time.map((t,i)=>{
+    const day=new Date(t+'T12:00:00').toLocaleDateString('en-US',{weekday:'short'});
+    const [k,label]=WXKIND(d.weather_code[i]);
+    const wind=d.wind_speed_10m_max[i]>=20?` · ${Math.round(d.wind_speed_10m_max[i])} mph`:'';
+    return `<div class="wxday"><div class="wxd">${day} ${+t.slice(-2)}</div>
+      <div class="wxi" title="${label}">${WXICO[k]}</div>
+      <div class="wxt tnum">${Math.round(d.temperature_2m_max[i])}°<small>${Math.round(d.temperature_2m_min[i])}°</small></div>
+      <div class="wxp">☂ ${d.precipitation_probability_max[i]??0}%${wind}</div></div>`;}).join('');
+  return `<div class="wxrow">${tiles}</div>
+    <div class="wxcap">forecast at ${FT(j.elevation)} ft · Open-Meteo</div>`;}
+function mountWx(o){
+  document.querySelectorAll(`.wx[data-wx="${o.id}"]`).forEach(w=>{
+    ensureWx(o).then(j=>{if(document.contains(w))w.innerHTML=wxHTML(o,j);});});}
 function r3dHTML(o){const rec=ROUTES[o.id];if(!rec)return '';
   const loop=Math.hypot(rec.pts[0][0]-rec.pts[rec.pts.length-1][0],rec.pts[0][1]-rec.pts[rec.pts.length-1][1])<0.001;
   return `<div class="r3d" data-r3d="${o.id}">
@@ -737,6 +787,7 @@ function detailHTML(o){
   const sun=sunTimes(o.lat,o.lng);
   return `<div class="dpad"><p class="why">${o.why}</p>
     ${r3dHTML(o)}
+    <div class="wx" data-wx="${o.id}"><div class="wxload">fetching mountain forecast…</div></div>
     <dl class="facts">${o.facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}
       <div><dt>Sunrise · Aug 16</dt><dd class="tnum">${sun.rise}</dd></div>
       <div><dt>Sunset · Aug 16</dt><dd class="tnum">${sun.set}</dd></div></dl>
@@ -910,13 +961,45 @@ function boot(){
         properties:{id},geometry:{type:'LineString',coordinates:rec.pts.map(p=>[p[0],p[1]])}}))}});
     map.addLayer({id:'route-casing',type:'line',source:'routes',
       filter:['==',['get','id'],''],layout:{'line-cap':'round','line-join':'round'},
-      paint:{'line-color':'#07100b','line-width':6,'line-opacity':.85}});
+      paint:{'line-color':'#07100b','line-opacity':.85,
+        'line-width':['interpolate',['linear'],['zoom'],10,6,14.5,10]}});
     map.addLayer({id:'route-glow',type:'line',source:'routes',
       filter:['==',['get','id'],''],layout:{'line-cap':'round','line-join':'round'},
-      paint:{'line-color':'#7ee0a4','line-width':10,'line-blur':8,'line-opacity':.45}});
+      paint:{'line-color':'#7ee0a4','line-blur':8,'line-opacity':.45,
+        'line-width':['interpolate',['linear'],['zoom'],10,10,14.5,17]}});
     map.addLayer({id:'route-line',type:'line',source:'routes',
       filter:['==',['get','id'],''],layout:{'line-cap':'round','line-join':'round'},
-      paint:{'line-color':'#a8f0c6','line-width':2.6}});
+      paint:{'line-color':'#a8f0c6',
+        'line-width':['interpolate',['linear'],['zoom'],10,2.6,14.5,5.5]}});
+    /* click the trail: step closer, trail facts at the cursor */
+    ['route-line','route-glow','route-casing'].forEach(l=>{
+      map.on('click',l,e=>{
+        if(!FLY.active)return;
+        FLY.orbiting=false;
+        const o=OPTIONS.find(x=>x.id===FLY.id),rec=ROUTES[FLY.id];
+        /* where along the trail was the click? back half = you meant the lake */
+        let target=e.lngLat,zoomTo=Math.min(map.getZoom()+1.2,14.6),atLake=false;
+        if(rec){const P=rec.pts;let bi=0,bd=1e18;
+          for(let i=0;i<P.length;i++){const dx=(P[i][0]-e.lngLat.lng)*Math.cos(e.lngLat.lat*.01745),
+            dy=P[i][1]-e.lngLat.lat,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=i;}}
+          if(bi/(P.length-1)>=0.5){ /* generous radius: the whole second half */
+            const end=P[P.length-1];target=[end[0],end[1]];
+            zoomTo=Math.min(map.getZoom()+1.8,15.2);atLake=true;}}
+        map.easeTo({center:target,zoom:zoomTo,duration:reduced?0:950,essential:true});
+        if(o&&rec){const tip=document.getElementById('maptip');
+          tip.innerHTML=atLake
+            ?`<b>${o.name.split('—')[1]?o.name.split('—')[1].trim():'Destination'}</b><br>`+
+             `trail's end · ${FT(rec.max_m)} ft crest en route`+
+             `<br><span style="color:var(--faint)">diving to the water</span>`
+            :`<b>${o.name.split('—')[0].trim()} trail</b><br>`+
+             `${rec.km.toFixed(1)} km · +${FT(rec.gain_m)} ft climb · crest ${FT(rec.max_m)} ft`+
+             `<br><span style="color:var(--faint)">click the upper trail to reach the lake</span>`;
+          tip.style.left=Math.min(innerWidth-262,e.point.x+14)+'px';
+          tip.style.top=Math.min(innerHeight-96,e.point.y+16)+'px';
+          tip.style.opacity=1;
+          clearTimeout(tip._t);tip._t=setTimeout(()=>{tip.style.opacity=0;},3500);}});
+      map.on('mouseenter',l,()=>{map.getCanvas().style.cursor='pointer';});
+      map.on('mouseleave',l,()=>{map.getCanvas().style.cursor='';});});
     fitAll();declutter();
     document.getElementById('maploader').classList.add('off');
   });
@@ -1060,6 +1143,11 @@ function boot(){
     hudSet('fm-climb','+'+o.gain.toLocaleString()+' ft','');
     document.querySelector('#fm-climb .fsvg').innerHTML=elevSVG(o,120);
     hudSet('fm-light',sun.set,'sunrise '+sun.rise);
+    hudSet('fm-wx','—','fetching…');
+    ensureWx(o).then(j=>{if(!FLY.active||FLY.id!==id||!j||!j.daily)return;
+      const d=j.daily,[,label]=WXKIND(d.weather_code[0]);
+      hudSet('fm-wx',Math.round(d.temperature_2m_max[0])+'° / '+Math.round(d.temperature_2m_min[0])+'°',
+        label+' · ☂ '+(d.precipitation_probability_max[0]??0)+'%');});
     map.flyTo({center,zoom,pitch:62,bearing:-28,duration:reduced?0:2400,curve:1.5,essential:true});
     FLY.orbiting=!reduced;
     setTimeout(()=>{if(FLY.active)orbitStep();},reduced?100:2500);};
@@ -1073,8 +1161,13 @@ function boot(){
       map.setTerrain(null);
       if(map.getLayer('sat'))map.setLayoutProperty('sat','visibility',FLY.satWas?'visible':'none');
     }catch(e){}
-    map.easeTo({pitch:0,bearing:0,duration:reduced?0:900,essential:true});
-    setTimeout(()=>{fitAll();declutter();},reduced?60:950);};
+    /* one cinematic retreat: rise, flatten, glide back to the overview */
+    const b=new maplibregl.LngLatBounds();OPTIONS.forEach(o=>b.extend([o.lng,o.lat]));
+    const cam=map.cameraForBounds(b,{padding:isMobile()?{top:150,bottom:215,left:26,right:26}
+      :{top:50,left:470,bottom:70,right:70}})||{center:[-122.6,47.4],zoom:6.4};
+    map.flyTo({center:cam.center,zoom:Math.min(cam.zoom,9.5),pitch:0,bearing:0,
+      duration:reduced?0:1800,curve:1.45,essential:true});
+    setTimeout(declutter,reduced?80:1850);};
 
   fitAll=function(){const b=new maplibregl.LngLatBounds();
     OPTIONS.forEach(o=>b.extend([o.lng,o.lat]));
@@ -1146,6 +1239,7 @@ function boot(){
     const o=OPTIONS.find(x=>x.id===id),card=document.querySelector(`#stack .card[data-id="${id}"]`);
     if(card)setTimeout(()=>card.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'}),120);
     r3dMount(card&&card.querySelector('.r3d'));
+    mountWx(o);
     if(fly&&map)flyoverStart(id);}
 
   /* ── mobile deck ↔ map sync ── */
@@ -1180,6 +1274,7 @@ function boot(){
     sheet.classList.add('open');document.body.style.overflow='hidden';
     try{history.replaceState(null,'','#'+id);}catch(e){}
     if(map)flyoverStart(id);
+    mountWx(o);
     setTimeout(()=>r3dMount(sc.querySelector('.r3d')),80);}
   function closeSheet(){sheet.classList.remove('open');document.body.style.overflow='';r3dUnmount();
     try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
