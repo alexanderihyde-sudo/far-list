@@ -974,59 +974,51 @@ function boot(){
       filter:['==',['get','id'],''],layout:{'line-cap':'round','line-join':'round'},
       paint:{'line-color':'#a8f0c6',
         'line-width':['interpolate',['linear'],['zoom'],10,2.6,14.5,5.5]}});
-    /* click the trail: step closer, trail facts at the cursor */
-    ['route-line','route-glow','route-casing'].forEach(l=>{
-      map.on('click',l,e=>{
-        if(!FLY.active)return;
-        e.originalEvent._flHandled=true;
-        FLY.orbiting=false;
-        const o=OPTIONS.find(x=>x.id===FLY.id),rec=ROUTES[FLY.id];
-        /* where along the trail was the click? back half = you meant the lake */
-        let target=e.lngLat,zoomTo=Math.min(map.getZoom()+1.2,14.6),atLake=false,lakeDive=false;
-        if(rec){const P=rec.pts;let bi=0,bd=1e18;
-          for(let i=0;i<P.length;i++){const dx=(P[i][0]-e.lngLat.lng)*Math.cos(e.lngLat.lat*.01745),
-            dy=P[i][1]-e.lngLat.lat,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=i;}}
-          if(bi/(P.length-1)>=0.5){ /* generous radius: the whole second half */
-            const end=P[P.length-1];target=[end[0],end[1]];atLake=true;
-            if(FLY.lakeArmed||map.getZoom()>=13.8){ /* click again = dive onto the water */
-              lakeDive=true;zoomTo=16.2;
-              map.easeTo({center:target,zoom:zoomTo,pitch:67,duration:reduced?0:1400,essential:true});
-              FLY.swept=30;FLY.orbiting=!reduced; /* slow half-arc around the lake */
-              setTimeout(()=>{if(FLY.active)orbitStep();},reduced?100:1500);
-            }else{zoomTo=Math.min(map.getZoom()+1.8,15.2);FLY.lakeArmed=true;}}}
-        if(!lakeDive)map.easeTo({center:target,zoom:zoomTo,duration:reduced?0:950,essential:true});
-        if(o&&rec){const tip=document.getElementById('maptip');
-          tip.innerHTML=lakeDive
-            ?`<b>${o.name.split('—')[1]?o.name.split('—')[1].trim():'The water'}</b><br>`+
-             `camp height ${FT(rec.pts[rec.pts.length-1][2])} ft`+
-             `<br><span style="color:var(--faint)">orbiting the shoreline — drag to take over</span>`
-            :atLake
-            ?`<b>${o.name.split('—')[1]?o.name.split('—')[1].trim():'Destination'}</b><br>`+
-             `trail's end · ${FT(rec.max_m)} ft crest en route`+
-             `<br><span style="color:var(--faint)">click again to dive to the shoreline</span>`
-            :`<b>${o.name.split('—')[0].trim()} trail</b><br>`+
-             `${rec.km.toFixed(1)} km · +${FT(rec.gain_m)} ft climb · crest ${FT(rec.max_m)} ft`+
-             `<br><span style="color:var(--faint)">click the upper trail to reach the lake</span>`;
-          tip.style.left=Math.min(innerWidth-262,e.point.x+14)+'px';
-          tip.style.top=Math.min(innerHeight-96,e.point.y+16)+'px';
-          tip.style.opacity=1;
-          clearTimeout(tip._t);tip._t=setTimeout(()=>{tip.style.opacity=0;},3500);}});
-      map.on('mouseenter',l,()=>{map.getCanvas().style.cursor='pointer';});
-      map.on('mouseleave',l,()=>{map.getCanvas().style.cursor='';});});
-    /* clicking the water itself near the trail's end counts as the lake too */
+    /* trail + lake clicks — pure geography, immune to 3D-terrain picking quirks.
+       e.lngLat unprojects THROUGH the terrain, so we measure real distance to the route. */
     map.on('click',e=>{
-      if(!FLY.active||e.originalEvent._flHandled)return;
-      const rec=ROUTES[FLY.id];if(!rec)return;
-      const end=rec.pts[rec.pts.length-1],p=map.project([end[0],end[1]]);
-      if(Math.hypot(p.x-e.point.x,p.y-e.point.y)>110)return;
+      if(!FLY.active)return;
+      const o=OPTIONS.find(x=>x.id===FLY.id),rec=ROUTES[FLY.id];
+      if(!o||!rec)return;
+      const c=e.lngLat,P=rec.pts,cosL=Math.cos(c.lat*.01745);
+      let bi=0,bd=1e18;
+      for(let i=0;i<P.length;i++){
+        const dx=(P[i][0]-c.lng)*cosL*111.32,dy=(P[i][1]-c.lat)*110.54,d=dx*dx+dy*dy;
+        if(d<bd){bd=d;bi=i;}}
+      const distKm=Math.sqrt(bd);
+      const end=P[P.length-1];
+      const endKm=Math.hypot((end[0]-c.lng)*cosL*111.32,(end[1]-c.lat)*110.54);
+      if(distKm>1.4&&endKm>1.6)return;      /* clicked open country — normal map pan */
       FLY.orbiting=false;
-      if(FLY.lakeArmed||map.getZoom()>=13.8){
-        map.easeTo({center:[end[0],end[1]],zoom:16.2,pitch:67,duration:reduced?0:1400,essential:true});
-        FLY.swept=30;FLY.orbiting=!reduced;
-        setTimeout(()=>{if(FLY.active)orbitStep();},reduced?100:1500);
-      }else{FLY.lakeArmed=true;
-        map.easeTo({center:[end[0],end[1]],zoom:Math.min(map.getZoom()+1.8,15.2),
-          duration:reduced?0:950,essential:true});}});
+      const wantLake=endKm<=1.6||bi/(P.length-1)>=0.5;
+      let mode;
+      if(wantLake){
+        if(FLY.lakeArmed||map.getZoom()>=13.6){mode='dive';
+          map.easeTo({center:[end[0],end[1]],zoom:16.2,pitch:67,
+            duration:reduced?0:1400,essential:true});
+          FLY.swept=30;FLY.orbiting=!reduced;   /* slow half-arc around the water */
+          setTimeout(()=>{if(FLY.active)orbitStep();},reduced?100:1500);
+        }else{mode='lake';FLY.lakeArmed=true;
+          map.easeTo({center:[end[0],end[1]],zoom:Math.min(map.getZoom()+1.8,15.2),
+            duration:reduced?0:950,essential:true});}
+      }else{mode='trail';FLY.lakeArmed=true;   /* touching the trail anywhere arms the dive */
+        map.easeTo({center:[P[bi][0],P[bi][1]],zoom:Math.min(map.getZoom()+1.2,14.6),
+          duration:reduced?0:950,essential:true});}
+      const tip=document.getElementById('maptip');
+      const dest=o.name.split('—')[1]?o.name.split('—')[1].trim():'the water';
+      tip.innerHTML=mode==='dive'
+        ?`<b>${dest}</b><br>camp height ${FT(P[P.length-1][2])} ft`+
+         `<br><span style="color:var(--faint)">orbiting the shoreline — drag to take over</span>`
+        :mode==='lake'
+        ?`<b>${dest}</b><br>trail's end · ${FT(rec.max_m)} ft crest en route`+
+         `<br><span style="color:var(--faint)">click the water again to dive to the shoreline</span>`
+        :`<b>${o.name.split('—')[0].trim()} trail</b><br>`+
+         `${rec.km.toFixed(1)} km · +${FT(rec.gain_m)} ft climb · crest ${FT(rec.max_m)} ft`+
+         `<br><span style="color:var(--faint)">one more click reaches the lake</span>`;
+      tip.style.left=Math.min(innerWidth-262,e.point.x+14)+'px';
+      tip.style.top=Math.min(innerHeight-96,e.point.y+16)+'px';
+      tip.style.opacity=1;
+      clearTimeout(tip._t);tip._t=setTimeout(()=>{tip.style.opacity=0;},3500);});
     fitAll();declutter();
     document.getElementById('maploader').classList.add('off');
   });
