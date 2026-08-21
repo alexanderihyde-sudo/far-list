@@ -1,7 +1,7 @@
 {
   "name": "The Far List",
   "short_name": "Far List",
-  "description": "Washington backpacking overnights ranked for clean air \u2014 live AQI, 3D flyovers, mountain weather.",
+  "description": "Two hundred Washington backpacking overnights \u2014 Olympics, Cascades and the wild coast \u2014 rated, mapped in 3D, filterable by region.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -30,16 +30,6 @@
   ],
   "shortcuts": [
     {
-      "name": "Grand Valley",
-      "url": "./#grand",
-      "icons": [
-        {
-          "src": "icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
       "name": "Marmot Pass",
       "url": "./#marmot",
       "icons": [
@@ -50,8 +40,18 @@
       ]
     },
     {
-      "name": "Tuck & Robin Lakes",
-      "url": "./#tuckrobin",
+      "name": "Ozette Triangle",
+      "url": "./#ozette",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Lake Constance",
+      "url": "./#lakeconstance",
       "icons": [
         {
           "src": "icon-192.png",

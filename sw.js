@@ -1,6 +1,6 @@
 /* Far List service worker — shell precache + sensible runtime caching.
    Live data (AirNow, Open-Meteo) always network-first so numbers stay honest. */
-const VERSION = 'far-list-v3-202608160211';
+const VERSION = 'far-list-v4-202608211057';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
                './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
