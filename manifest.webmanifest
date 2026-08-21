@@ -1,7 +1,7 @@
 {
   "name": "The Far List",
   "short_name": "Far List",
-  "description": "Two hundred Washington backpacking overnights \u2014 Olympics, Cascades and the wild coast \u2014 rated, mapped in 3D, filterable by region.",
+  "description": "Every backpacking overnight in Washington \u2014 1,855 destinations measured from real trail geometry, rated, mapped and flown in 3D.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

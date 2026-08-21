@@ -1,6 +1,6 @@
 /* Far List service worker — shell precache + sensible runtime caching.
-   Live data (AirNow, Open-Meteo) always network-first so numbers stay honest. */
-const VERSION = 'far-list-v5-202608211351';
+   Live weather is always network-first so numbers stay honest. */
+const VERSION = 'far-list-v6-202608211612';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
                './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
@@ -18,12 +18,12 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
 
   // live data: network first, no stale numbers
-  if (/airnowgovapi|open-meteo/.test(url.host)) {
+  if (/open-meteo/.test(url.host)) {
     e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
     return;
   }
   // static heavyweights: cache first (terrain, photos, fonts, libs, tiles)
-  if (url.pathname.includes('/dem/') ||
+  if (url.pathname.includes('/dem/') || url.pathname.endsWith('/routes.json') ||
       /googleusercontent|wikimedia|gstatic|cdnjs|openfreemap|arcgisonline/.test(url.host)) {
     e.respondWith(caches.match(e.request).then(hit => hit ||
       fetch(e.request).then(r => {
