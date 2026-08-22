@@ -613,7 +613,8 @@ body.native #welcome .wtop{padding-top:calc(14px + env(safe-area-inset-top))}
 .tag i{font-style:normal;font-size:12px}
 .prof{margin-top:10px;background:var(--paper2);border-radius:12px;padding:10px 12px 8px}
 .prof svg{width:100%;height:96px;display:block}
-.prof .pl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:4px}
+.prof .pl{display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:4px}
+body[data-tab="home"] .msearch{visibility:hidden}
 .rdist{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 .rdist div{display:grid;grid-template-columns:14px 1fr 28px;gap:8px;align-items:center;font-size:11px;color:var(--ink3);font-weight:700}
 .rdist i{height:6px;border-radius:3px;background:rgba(23,22,16,.1);overflow:hidden;display:block}
@@ -2348,7 +2349,7 @@ function r3dMount(container){
 }
 const ASSET_BASE='https://alexanderihyde-sudo.github.io/far-list/';
 /* ═══════════════════ app data layer (module scope) ═══════════════════ */
-const BUILD='b3.0821.1937';
+const BUILD='b3.0821.1940';
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const FAVS=new Set(LS.get('fl.favs',LS.get('farlist-favs',[])));
 const HIKED=LS.get('fl.hiked',[]);
@@ -2577,7 +2578,7 @@ function profChart(o){const rec=ROUTES[o.id];let prof,lo_,hi_,km;
   const W=600,H=96,pad=4;const n=prof.length;const y=v=>H-pad-((v-lo_)/Math.max(1,hi_-lo_))*(H-pad*2);
   const pts=prof.map((v,i)=>[(i/(n-1))*W,y(v)]);const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
   return`<div class="prof"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d} L ${W} ${H} L 0 ${H} Z" fill="url(#pfg)"/><path d="${d}" fill="none" stroke="#e9a94a" stroke-width="2.5" stroke-linejoin="round"/></svg>
-    <div class="pl"><span>0 ${fdu()} · ${fe(lo_)}</span><span>high ${fe(hi_)}</span><span>${fd(UNITS()==='km'?km/1.609344:km/1.609344)} one-way · ${fe(hi_)} at ${prof.indexOf(Math.max(...prof))>n/2?'the end':'mid-route'}</span></div></div>`;}
+    <div class="pl"><span>start ${fe(prof[0])}</span><span>high ${fe(hi_)} · ${prof.indexOf(Math.max(...prof))>n*0.8?'at the end':'mid-route'}</span><span>${fd(km/1.609344)} one-way</span></div></div>`;}
 function ratingDist(o){const rs=REVIEWS[o.id]||[];if(!rs.length)return'';const c=[5,4,3,2,1].map(s=>rs.filter(r=>r.r===s).length);const m=Math.max(...c,1);
   return`<div class="rdist">${[5,4,3,2,1].map((s,i)=>`<div><span>${s}★</span><i><b style="width:${c[i]/m*100}%"></b></i><span>${c[i]}</span></div>`).join('')}</div>`;}
 function nearby(o,n){return OPTIONS.filter(x=>x!==o).map(x=>[havMi(o,x),x]).sort((a,b)=>a[0]-b[0]).slice(0,n||5);}
