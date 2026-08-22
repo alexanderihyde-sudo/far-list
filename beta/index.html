@@ -565,6 +565,100 @@ body.native #welcome .wtop{padding-top:calc(14px + env(safe-area-inset-top))}
 }
 #printarea{display:none}
 
+/* ═══ v3.2 — splash · home · trail page · navigate · native fixes ═══ */
+#splash{position:fixed;inset:0;z-index:80;background:var(--pine);display:flex;align-items:center;justify-content:center;transition:opacity .45s var(--ease);pointer-events:none}
+#splash.off{opacity:0}
+#splash .sp{display:flex;flex-direction:column;align-items:center;gap:12px;animation:spIn .7s var(--ease) both}
+@keyframes spIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+#splash .box{background:var(--clay);color:var(--clay-ink);font-family:var(--ui);font-weight:800;font-style:italic;font-size:34px;letter-spacing:-.03em;padding:10px 20px 12px;border-radius:8px;line-height:1;box-shadow:0 18px 50px -18px rgba(228,98,63,.9)}
+#splash .tag{font-family:var(--display);font-style:italic;font-size:16px;color:var(--cream2)}
+#splash .bar{width:120px;height:3px;border-radius:2px;background:rgba(247,241,227,.12);overflow:hidden;margin-top:6px}
+#splash .bar i{display:block;height:100%;width:40%;background:var(--lichen);animation:spBar 1s var(--ease) infinite}
+@keyframes spBar{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+/* home */
+.hhead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.hgreet{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--cream3);font-weight:800}
+.hhead h2{font-family:var(--display);font-weight:500;font-size:clamp(30px,4.4vw,46px);letter-spacing:-.03em;line-height:1.02;margin-top:6px;text-wrap:balance}
+.havatar{width:46px;height:46px;border-radius:50%;background:var(--clay);color:var(--clay-ink);font-family:var(--display);font-style:italic;font-weight:600;font-size:22px;display:grid;place-items:center;flex:none;box-shadow:0 10px 24px -12px rgba(228,98,63,.9)}
+.hsearch{display:flex;align-items:center;gap:10px;width:100%;height:54px;padding:0 16px;border-radius:16px;background:var(--paper);color:var(--ink3);font-weight:700;font-size:15px;box-shadow:var(--sh2);text-align:left}
+.hsearch svg{width:20px;height:20px;stroke:var(--ink3);fill:none;stroke-width:2;stroke-linecap:round;flex:none}
+.hsearch span{flex:1}.hsearch kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--pline);border-radius:5px;padding:2px 6px}
+.hquick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:12px 0 2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+.hquick::-webkit-scrollbar{display:none}
+.hcond{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.hcond .tile{padding:12px 14px}.hcond .tile .big{font-size:24px}
+.hrow{margin-top:22px}
+.hrow .hrh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hrow h3{font-family:var(--display);font-weight:600;font-size:21px;letter-spacing:-.02em}
+.hrow .hrh button{font-size:11.5px;font-weight:800;color:var(--lichen2);letter-spacing:.04em}
+.hrow .hrh small{display:block;font-size:11.5px;color:var(--cream3);font-weight:600;margin-top:2px}
+.hscroll{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 2px 8px;margin:0 -2px}
+.hscroll::-webkit-scrollbar{display:none}
+.hcard{flex:none;width:210px;scroll-snap-align:start;background:var(--paper);color:var(--ink);border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 10px 26px -18px rgba(0,0,0,.9);transition:transform .25s var(--ease)}
+.hcard:hover{transform:translateY(-2px)}
+.hcard .hph{position:relative;aspect-ratio:4/3;background:var(--moss);overflow:hidden}
+.hcard .hph img,.hcard .hph .pfsvg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hcard .hph .stamp{position:absolute;top:8px;left:8px;background:rgba(243,234,214,.92)}
+.hcard .hph .fav{position:absolute;top:6px;right:6px;background:rgba(243,234,214,.92);border-color:transparent;width:30px;height:30px}
+.hcard .hph .fav svg{width:15px;height:15px}
+.hcard .hb{padding:10px 12px 12px}
+.hcard .hb b{display:block;font-family:var(--display);font-weight:600;font-size:16px;line-height:1.15;letter-spacing:-.01em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.3em}
+.hcard .hb span{display:block;font-size:11px;color:var(--ink3);font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcard .hb .hm{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--ink2);font-weight:600;line-height:1.4}
+.hcard .hb .hm b{display:inline;font-family:var(--mono);font-size:11px;min-height:0;font-weight:600;overflow:visible;-webkit-line-clamp:unset;-webkit-box-orient:unset}
+.hfoot{margin-top:28px;font-size:11px;color:var(--cream3);line-height:1.6}
+/* trail page extras */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:var(--paper2);font-size:11px;font-weight:700;color:var(--ink2)}
+.tag i{font-style:normal;font-size:12px}
+.prof{margin-top:10px;background:var(--paper2);border-radius:12px;padding:10px 12px 8px}
+.prof svg{width:100%;height:96px;display:block}
+.prof .pl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:4px}
+.rdist{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.rdist div{display:grid;grid-template-columns:14px 1fr 28px;gap:8px;align-items:center;font-size:11px;color:var(--ink3);font-weight:700}
+.rdist i{height:6px;border-radius:3px;background:rgba(23,22,16,.1);overflow:hidden;display:block}
+.rdist i b{display:block;height:100%;background:var(--ochre)}
+.near{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -15px;padding:2px 15px 6px}
+.near::-webkit-scrollbar{display:none}
+.nearc{flex:none;width:150px;background:var(--paper2);border-radius:12px;padding:9px 11px;cursor:pointer}
+.nearc b{display:block;font-family:var(--display);font-weight:600;font-size:14px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nearc span{display:block;font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:4px;font-family:var(--mono)}
+.condtags{display:flex;flex-wrap:wrap;gap:6px}
+.condtags button{height:30px;padding:0 11px;border-radius:999px;border:1.5px solid var(--pline);font-size:11.5px;font-weight:700;color:var(--ink2)}
+.condtags button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.creps{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.crep{background:var(--paper2);border-radius:10px;padding:8px 11px;font-size:12px;color:var(--ink2)}
+.crep b{font-weight:800;color:var(--ink)}
+.crep small{display:block;color:var(--ink3);margin-top:2px;font-weight:600}
+.offl{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper2);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--ink2);font-weight:600}
+.offl .pbar{flex:1;height:6px;border-radius:3px;background:rgba(23,22,16,.1);overflow:hidden;margin:0 10px}
+.offl .pbar i{display:block;height:100%;width:0;background:var(--lichen);transition:width .2s}
+/* navigate */
+.navmod{margin-top:12px;background:var(--paper);color:var(--ink);border-radius:16px;padding:12px 14px}
+.navrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.navrow label{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);font-weight:800}
+.navrow b{font-family:var(--mono);font-size:18px;font-weight:600;letter-spacing:-.02em}
+.navbar{height:8px;border-radius:4px;background:rgba(23,22,16,.1);overflow:hidden;margin-top:10px}
+.navbar i{display:block;height:100%;width:0;background:var(--lichen);transition:width .5s}
+.navnext{font-size:12px;color:var(--ink2);font-weight:600;margin-top:8px}
+/* mobile header search pill */
+.msearch{display:none}
+#layers .sw.day{background:#f3ead6}#layers .sw.ter{background:#9a8a6a}
+@media (max-width:920px){
+  .msearch{display:inline-flex;align-items:center;gap:8px;flex:1;min-width:0;height:40px;padding:0 12px;border-radius:12px;background:var(--moss);border:1.5px solid var(--line);color:var(--cream3);font-weight:600;font-size:13px}
+  .msearch svg{width:16px;height:16px;stroke:var(--cream3);fill:none;stroke-width:2;stroke-linecap:round;flex:none}
+  .msearch span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #nav{background:var(--pine)}                /* opaque: nothing ghosts through the status bar */
+  #tabbar{background:var(--pine)}
+  body:not([data-tab="explore"]) #map,body:not([data-tab="explore"]) #scrim{visibility:hidden}   /* the map only exists on Explore */
+  #sheet .sbody{max-height:calc(100dvh - env(safe-area-inset-top) - 10px)}
+  #proGrid{grid-template-columns:1fr 1fr!important}
+  .hcond{grid-template-columns:1fr 1fr}
+  .navrow{grid-template-columns:repeat(2,1fr)}
+  .hcard{width:176px}
+}
+#layers button .sw{flex:none}
+
 </style>
 </head>
 <body data-tab="explore">
@@ -573,6 +667,8 @@ body.native #welcome .wtop{padding-top:calc(14px + env(safe-area-inset-top))}
   <linearGradient id="pfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(233,169,74,.35)"/><stop offset="1" stop-color="rgba(233,169,74,0)"/></linearGradient>
 </defs></svg>
 
+<!-- ── splash (every launch) ───────────────────────── -->
+<div id="splash" aria-hidden="true"><div class="sp"><span class="box">FAR LIST</span><span class="tag">Washington, measured</span><span class="bar"><i></i></span></div></div>
 <!-- ── welcome ─────────────────────────────────────── -->
 <section id="welcome" aria-label="Welcome">
   <div class="topo" aria-hidden="true"></div>
@@ -602,11 +698,13 @@ body.native #welcome .wtop{padding-top:calc(14px + env(safe-area-inset-top))}
   <label id="gsearch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg>
     <input id="gq" type="search" placeholder="Search 1,855 overnights — try “lakes under 10 mi no permit”" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
   <nav class="navlinks" aria-label="Sections">
-    <button data-go="explore" class="on"><span class="l">Explore</span></button>
+    <button data-go="home" class="on"><span class="l">Home</span></button>
+    <button data-go="explore"><span class="l">Explore</span></button>
     <button data-go="saved"><span class="l">Saved</span><span class="cnt" id="navSaved">0</span></button>
     <button data-go="track"><span class="l">Track</span></button>
     <button data-go="plan"><span class="l">Plan</span></button>
   </nav>
+  <button id="mSearchBtn" class="msearch" data-go="search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg><span>Search</span></button>
   <button id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
 </header>
 
@@ -614,6 +712,7 @@ body.native #welcome .wtop{padding-top:calc(14px + env(safe-area-inset-top))}
 <div id="menu" role="dialog" aria-label="Menu">
   <div class="mhead"><span class="brand"><span class="box">FAR LIST</span><span class="sub">Washington, measured</span></span><button class="mclose" id="menuClose" aria-label="Close">✕</button></div>
   <div class="mlist">
+    <button data-go="home"><i>00</i>Home<em>near you · collections</em></button>
     <button data-go="explore"><i>01</i>Explore<em>map · 1,855</em></button>
     <button data-go="search"><i>02</i>Search<em>every lake, pass, summit</em></button>
     <button data-go="saved"><i>03</i>Saved &amp; Hiked<em id="mSaved">0 saved</em></button>
@@ -648,7 +747,9 @@ body.native #welcome .wtop{padding-top:calc(14px + env(safe-area-inset-top))}
 <div id="layers" aria-label="Map layers">
   <button id="lyGo" class="on"><span class="sw go"></span>Walk-up</button>
   <button id="lyPermit" class="on"><span class="sw permit"></span>Permit</button>
+  <button id="lyDay"><span class="sw day"></span>Daylight</button>
   <button id="lySat"><span class="sw sat"></span>Satellite</button>
+  <button id="ly3d"><span class="sw ter"></span>3D terrain</button>
 </div>
 <div id="flypill" role="status"><span class="fdot"></span><b></b><span class="fmeta tnum"></span><button class="fdive">◎ lake</button><button class="fx" aria-label="Exit 3D view">✕</button></div>
 <div id="flyhud" aria-hidden="true">
@@ -659,6 +760,15 @@ body.native #welcome .wtop{padding-top:calc(14px + env(safe-area-inset-top))}
 </div>
 
 <!-- ── screens ─────────────────────────────────────── -->
+<section class="screen" id="screen-home" aria-label="Home"><div class="inner">
+  <div class="hhead"><div><div class="hgreet" id="hGreet">Good evening</div><h2 id="hTitle">Where to, this weekend?</h2></div><button class="havatar" data-go="profile" aria-label="Profile"><span id="hInitial">A</span></button></div>
+  <button class="hsearch" id="hSearch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg><span>Search lakes, passes, summits…</span><kbd>/</kbd></button>
+  <div class="hquick" id="hQuick"></div>
+  <div id="hCond" class="hcond"></div>
+  <div id="hCarousels"></div>
+  <div class="hfoot">Measured lines, not trip reports. Check conditions and closures before you go. · <span class="mono" id="hBuild"></span></div>
+</div></section>
+
 <section class="screen" id="screen-search" aria-label="Search"><div class="inner">
   <div class="shead"><div><h2>Search</h2><p>Type like you'd say it. Numbers, kinds and places are understood: <b>“lakes under 8 mi near me”</b>, <b>“hard summit north cascades”</b>, <b>“no permit hot spring”</b>.</p></div></div>
   <label class="sbox" id="sboxEl"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg>
@@ -675,7 +785,8 @@ body.native #welcome .wtop{padding-top:calc(14px + env(safe-area-inset-top))}
 
 <section class="screen" id="screen-saved" aria-label="Saved and hiked"><div class="inner">
   <div class="shead"><div><h2>Saved &amp; Hiked</h2><p>Hearts live here. Finished hikes — tracked on the trail or logged by hand — build your record.</p></div>
-    <div class="right"><div class="subtabs"><button class="on" data-sub="saved">Saved <span class="mono" id="svN">0</span></button><button data-sub="hiked">Hiked <span class="mono" id="hkN">0</span></button></div></div></div>
+    <div class="right"><div class="subtabs"><button class="on" data-sub="saved">Saved <span class="mono" id="svN">0</span></button><button data-sub="lists">Lists <span class="mono" id="lsN">0</span></button><button data-sub="hiked">Hiked <span class="mono" id="hkN">0</span></button></div></div></div>
+  <div id="listsPane" style="display:none"><div class="planform" style="margin-bottom:12px"><input type="text" id="newList" placeholder="New list — e.g. Labor Day ideas" style="flex:1;min-width:200px;height:42px;border-radius:12px;background:var(--moss);border:1.5px solid var(--line);padding:0 12px;color:var(--cream);outline:none"><button class="btn paper sm" id="newListBtn">Create list</button></div><div id="listsList" class="rowlist"></div></div>
   <div id="savedList" class="rowlist"></div>
   <div id="savedEmpty" class="emptystate"><svg viewBox="0 0 24 24"><path d="M12 20.5C6 16 3 12.6 3 9.3 3 6.9 4.9 5 7.3 5c1.7 0 3.2.9 4.1 2.3l.6 1 .6-1C13.5 5.9 15 5 16.7 5 19.1 5 21 6.9 21 9.3c0 3.3-3 6.7-9 11.2z"/></svg><b>No saved hikes yet</b><span>Tap the heart on any overnight to keep it here.</span></div>
   <div id="hikedList" class="rowlist" style="display:none"></div>
@@ -695,6 +806,7 @@ body.native #welcome .wtop{padding-top:calc(14px + env(safe-area-inset-top))}
         <div class="tile"><h4>Climb</h4><div class="big tnum" id="tGain">0</div><div class="sub">ft · from GPS altitude</div></div>
         <div class="tile"><h4>Pace</h4><div class="big tnum" id="tPace">—</div><div class="sub">min / mi · <span id="tAcc">GPS —</span></div></div>
       </div>
+      <div class="navmod" id="navmod" style="display:none"><div class="navrow"><div><label>To go</label><b id="nvLeft">—</b></div><div><label>Climb left</label><b id="nvGain">—</b></div><div><label>ETA</label><b id="nvEta">—</b></div><div><label>Done</label><b id="nvPct">0%</b></div></div><div class="navbar"><i id="nvBar"></i></div><div class="navnext" id="nvNext"></div></div>
       <div class="offroute" id="offroute"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3 2 21h20L12 3zM12 10v5M12 18v.5"/></svg><span>Off the measured route — <b id="offDist">0</b> ft from the trail line</span></div>
       <div class="trkctl">
         <button class="btn clay" id="tStart"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg> Start recording</button>
@@ -733,7 +845,8 @@ body.native #welcome .wtop{padding-top:calc(14px + env(safe-area-inset-top))}
     <div class="setrow"><div><b>Home base</b><small>Used for “closest to me” and the drive estimate. A town name or “lat, lng”.</small></div>
       <div class="ctl"><input type="text" id="homeIn" placeholder="Seattle"><button class="btn ghost sm" id="homeLoc">Use my location</button><button class="btn paper sm" id="homeSave">Save</button></div></div>
     <div class="setrow"><div><b>Your name on reviews</b><small>Shown next to reviews you write.</small></div><div class="ctl"><input type="text" id="nameIn" placeholder="Trail name"><button class="btn paper sm" id="nameSave">Save</button></div></div>
-    <div class="setrow"><div><b>Welcome screen</b><small>Show it again next time.</small></div><div class="ctl"><button class="btn ghost sm" id="wAgain">Show welcome</button></div></div>
+    <div class="setrow"><div><b>Units</b><small>Distances and elevations everywhere.</small></div><div class="ctl"><div class="subtabs"><button class="on" data-unit="mi">mi · ft</button><button data-unit="km">km · m</button></div></div></div>
+    <div class="setrow"><div><b>Welcome screen</b><small>Show the intro again next time.</small></div><div class="ctl"><button class="btn ghost sm" id="wAgain">Show welcome</button></div></div>
   </div>
   <div class="tile" style="margin-top:12px"><h4>Your data</h4>
     <div class="setrow"><div><b>Export everything</b><small>Saved, hiked, tracks and reviews as a JSON file you own.</small></div><div class="ctl"><button class="btn paper sm" id="expBtn">Export</button><button class="btn ghost sm" id="impBtn">Import</button><input type="file" id="impFile" accept="application/json" style="display:none"></div></div>
@@ -747,8 +860,8 @@ body.native #welcome .wtop{padding-top:calc(14px + env(safe-area-inset-top))}
 </div></section>
 
 <nav id="tabbar" aria-label="App sections">
-  <button data-go="explore" class="on"><svg viewBox="0 0 24 24"><path d="M9 4 3.6 6v14L9 18l6 2 5.4-2V4L15 6 9 4zM9 4v14M15 6v14"/></svg><span>Explore</span></button>
-  <button data-go="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg><span>Search</span></button>
+  <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg><span>Home</span></button>
+  <button data-go="explore"><svg viewBox="0 0 24 24"><path d="M9 4 3.6 6v14L9 18l6 2 5.4-2V4L15 6 9 4zM9 4v14M15 6v14"/></svg><span>Explore</span></button>
   <button data-go="track"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg><span>Track</span></button>
   <button data-go="saved"><svg viewBox="0 0 24 24"><path d="M12 20.5C6 16 3 12.6 3 9.3 3 6.9 4.9 5 7.3 5c1.7 0 3.2.9 4.1 2.3l.6 1 .6-1C13.5 5.9 15 5 16.7 5 19.1 5 21 6.9 21 9.3c0 3.3-3 6.7-9 11.2z"/></svg><span>Saved</span><span class="cnt" id="tabSaved" style="display:none">0</span></button>
   <button data-go="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><span>Profile</span></button>
@@ -787,7 +900,7 @@ const S={go:'Walk-up',permit:'Permit'};
 const hi=(o)=>IMG_HI[o.id]||(o.img?o.img.replace('=w800-h600','=w1600-h1200').replace('/960px-','/1920px-'):''); // 2x asset for hero surfaces
 const lo=(u)=>u?u.replace('=w800-h600','=w320-h240').replace('/960px-','/330px-'):''; // right-sized thumbs (330 = Wikimedia's allowed width)
 const STARP="M10 1.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L10 14.3 4.9 17l1.1-5.6L1.8 7.5l5.7-.7z";
-const KIND={lake:'Lake',pass:'Pass',summit:'Summit',glacier:'Glacier',coast:'Coast',
+const KIND={ridge:'Ridge',meadow:'Meadow',valley:'Valley',lake:'Lake',pass:'Pass',summit:'Summit',glacier:'Glacier',coast:'Coast',
     camp:'Camp',falls:'Falls',hot:'Hot spring'};
   function profSVG(o,w,h){
     if(!o.prof||!o.prof.length)return '';
@@ -2076,10 +2189,10 @@ function elevSVG(o,w){w=w||78;const gain=typeof o==='number'?o:o.gain;const rec=
   </svg>`;}
 
 function statStrip(o,pad){
-  return `<div class="strip"${pad?' style="'+pad+'"':''}>    <span class="stat">${ICO.dist}<b class="tnum">${o.dist}</b> mi</span>
-    <span class="stat">${ICO.gain}<b class="tnum">${o.gain.toLocaleString()}</b> ft</span>
+  return `<div class="strip"${pad?' style="'+pad+'"':''}>    <span class="stat">${ICO.dist}<b class="tnum">${fdv(o.dist)}</b> ${fdu()}</span>
+    <span class="stat">${ICO.gain}<b class="tnum">${fev(o.gain)}</b> ${feu()}</span>
     ${o.drive?`<span class="stat">${ICO.drive}<b>${o.drive}</b></span>`
-       :(o.ele?`<span class="stat">${ICO.gain}<b class="tnum">${o.ele.toLocaleString()}</b> ft high</span>`:'')}
+       :(o.ele?`<span class="stat">${ICO.gain}<b class="tnum">${fev(o.ele)}</b> ${feu()} high</span>`:'')}
     <span class="elev">${elevSVG(o,58)}</span></div>`;}
 /* ── weather: Open-Meteo 3-day forecast at the destination ── */
 const WX={};
@@ -2233,8 +2346,9 @@ function r3dMount(container){
       hiker.position.set(v.x,v.y+.014,v.z);}
     place();renderer.render(scene,cam);})();
 }
+const ASSET_BASE='https://alexanderihyde-sudo.github.io/far-list/';
 /* ═══════════════════ app data layer (module scope) ═══════════════════ */
-const BUILD='b3.0821.1835';
+const BUILD='b3.0821.1937';
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const FAVS=new Set(LS.get('fl.favs',LS.get('farlist-favs',[])));
 const HIKED=LS.get('fl.hiked',[]);
@@ -2244,8 +2358,11 @@ const SET=Object.assign({home:{name:'Seattle',lat:47.6062,lng:-122.3321},name:''
 const persist={favs(){LS.set('fl.favs',[...FAVS])},hiked(){LS.set('fl.hiked',HIKED)},tracks(){LS.set('fl.tracks',TRACKS)},
   reviews(){LS.set('fl.reviews',REVIEWS)},set(){LS.set('fl.set',SET)}};
 /* a measured entry that carries the same name as a hand-verified one within 6 mi is the same place — keep the verified one */
+OPTIONS.forEach(o=>{if(/hot springs?/i.test(o.name))o.cat='hot';});   /* the hot springs are all hand-verified entries whose kind was generic */
+const ROUTE_ALIAS={};
 {const head=n=>normTok(String(n).split('—')[0]).join(' ');const cur=OPTIONS.filter(o=>!o.auto).map(o=>[head(o.name),o]);const drop=new Set();
- OPTIONS.forEach(o=>{if(!o.auto)return;const n=head(o.name);const c=cur.find(([cn,co])=>cn===n&&havMi(co,o)<6);if(c)drop.add(o.id);});
+ OPTIONS.forEach(o=>{if(!o.auto)return;const n=head(o.name);const c=cur.find(([cn,co])=>cn===n&&havMi(co,o)<6);if(!c)return;drop.add(o.id);
+   const co=c[1];if(!co.prof){co.prof=o.prof;co.lo=o.lo;co.hi=o.hi;}if(!co.ele)co.ele=o.ele;if(!co.wilderness)co.wilderness=o.wilderness;co.measured={dist:o.dist,gain:o.gain};ROUTE_ALIAS[co.id]=o.id;});
  for(let i=OPTIONS.length-1;i>=0;i--)if(drop.has(OPTIONS[i].id))OPTIONS.splice(i,1);OPTIONS.forEach((o,i)=>{o.rank=i+1;});}
 let LAST_ERR='';window.addEventListener('error',e=>{LAST_ERR=(e.message||'')+' @'+(e.lineno||'')});
 window.addEventListener('unhandledrejection',e=>{LAST_ERR='promise: '+String(e.reason||'').slice(0,120)});
@@ -2286,8 +2403,8 @@ function ensureAQ(o){if(AQ[o.id])return AQ[o.id];
     .then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.current)return null;const v=Math.round(j.current.us_aqi);const [cls,label]=AQCLS(v);
       return{aqi:v,pm:j.current.pm2_5,cls,label,t:j.current.time};}).catch(()=>null);}
 function ensureAlerts(o){if(AL[o.id])return AL[o.id];
-  return AL[o.id]=fetch(`https://api.weather.gov/alerts/active?point=${o.lat.toFixed(4)},${o.lng.toFixed(4)}`,{headers:{'Accept':'application/geo+json'}})
-    .then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.features)return[];
+  const once=()=>fetch(`https://api.weather.gov/alerts/active?point=${o.lat.toFixed(4)},${o.lng.toFixed(4)}`,{headers:{'Accept':'application/geo+json'}}).then(r=>r.ok?r.json():null);
+  return AL[o.id]=once().catch(()=>new Promise(r=>setTimeout(r,1500)).then(once)).then(j=>{if(!j||!j.features)return[];
       return j.features.map(f=>f.properties).map(p=>({event:p.event,head:p.headline||'',sev:(p.severity&&p.severity!=='Unknown')?p.severity:'',ends:p.ends||p.expires}))
         .filter(a=>!/Test/i.test(a.event)).slice(0,4);}).catch(()=>null);}
 function aqHTML(a){if(a===null)return`<label>Air now</label><div class="cv">—</div><div class="cs">air service unreachable</div>`;
@@ -2307,6 +2424,7 @@ const ICO2={heart:'<svg viewBox="0 0 24 24"><path d="M12 20.5C6 16 3 12.6 3 9.3 
 function reviewsHTML(o){const rs=(REVIEWS[o.id]||[]).slice().reverse(),a=reviewAgg(o.id);
   return`<div class="sec" data-rv="${o.id}"><h5>Reviews <span>${a.n?a.n+' · '+a.avg.toFixed(1)+'★':'none yet'}</span></h5>
     <div class="agg">${starsSVG(ratingOf(o),13)}<b>${ratingOf(o).toFixed(1)}</b><span>${a.n?'blend of the Far List score and '+a.n+' review'+(a.n>1?'s':''):'Far List score · scenery × effort × access'}</span></div>
+    ${ratingDist(o)}
     <div class="rvs" style="margin-top:10px">${rs.map((r,i)=>`<div class="rv"><div class="rvh"><span>${starsSVG(r.r,11)} <b>${esc(r.n||'Anonymous')}</b></span><span>${fmtDate(r.d)} · <button data-rvshare="${o.id}|${rs.length-1-i}" style="color:var(--clay);font-weight:800">share</button></span></div>${r.t?`<p>${esc(r.t)}</p>`:''}</div>`).join('')}</div>
     <form class="rvform" style="margin-top:10px" data-rvform="${o.id}" onsubmit="return false">
       <div class="pick" role="radiogroup" aria-label="Your rating">${[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" aria-label="${i} star">★</button>`).join('')}</div>
@@ -2321,6 +2439,8 @@ function actsHTML(o){const hk=HIKED.some(h=>h.id===o.id);
     <button class="btn alt" data-act="track" data-id="${o.id}">${ICO2.rec}<span>Track</span></button>
     <button class="btn alt" data-act="plan" data-id="${o.id}">${ICO2.plan}<span>Plan</span></button>
     <button class="btn alt" data-act="share" data-id="${o.id}">${ICO2.share}<span>Share</span></button>
+    <button class="btn alt" data-act="list" data-id="${o.id}">${ICO2.plan.replace('rect x="3" y="5" width="18" height="16" rx="2"','path d="M4 6h16M4 12h16M4 18h10"').replace('<path d="M3 10h18M8 3v4M16 3v4"/>','')}<span>List</span></button>
+    <button class="btn alt" data-act="safety" data-id="${o.id}">${ICO2.share}<span>Trip plan to a friend</span></button>
     <button class="btn alt" data-act="print" data-id="${o.id}">${ICO2.print}<span>Print</span></button></div>`;}
 function condHTML(o){return`<div class="sec"><h5>Conditions <span>live</span></h5>
     <div class="cond"><div class="ctile aq" data-id="${o.id}">${aqHTML(undefined)}</div>
@@ -2329,19 +2449,28 @@ function condHTML(o){return`<div class="sec"><h5>Conditions <span>live</span></h
     <div class="wx" data-wx="${o.id}" style="margin-top:8px"><div class="wxload">fetching mountain forecast…</div></div></div>`;}
 function detailHTML(o){
   const sun=sunTimes(o.lat,o.lng);
-  const facts=o.auto?[['Trail distance',o.dist+' mi round trip — shortest routed line from the nearest road'],
-      ['Elevation gain','+'+o.gain.toLocaleString()+' ft cumulative, sampled every 30 m'],
-      ['Destination',o.ele.toLocaleString()+' ft'+(o.lo&&o.hi?' · route spans '+o.lo.toLocaleString()+'–'+o.hi.toLocaleString()+' ft':'')],
+  const facts=o.auto?[['Trail distance',fd(o.dist)+' round trip — shortest routed line from the nearest road'],
+      ['Elevation gain','+'+fe(o.gain)+' cumulative, sampled every 30 m'],
+      ['Destination',fe(o.ele)+(o.lo&&o.hi?' · route spans '+fev(o.lo)+'–'+fe(o.hi):'')],
       ['Land',o.wild||'—'],
       ['Overnight',o.cls==='permit'?'National Park backcountry permit required':'Wilderness self-issue permit at the trailhead']]
     :o.facts;
-  const why=o.auto?`A ${(KIND[o.cat]||'destination').toLowerCase()} ${o.dist} miles round trip into ${o.wild||'the Washington backcountry'}, climbing ${o.gain.toLocaleString()} feet to ${o.ele.toLocaleString()} feet. Distance and gain are measured from OpenStreetMap trail geometry and a 13-metre elevation model — not from a guidebook.`:o.why;
+  const why=o.auto?`A ${(KIND[o.cat]||'destination').toLowerCase()} ${fd(o.dist)} round trip into ${o.wild||'the Washington backcountry'}, climbing ${fe(o.gain)} to ${fe(o.ele)}. Distance and gain are measured from OpenStreetMap trail geometry and a 13-metre elevation model — not from a guidebook.`:o.why;
   const notes=o.auto?[['','Measured line, not a trip report — check current conditions and closures before you go.']]:o.notes;
-  return`<div class="dpad"><p class="why">${why}</p>${actsHTML(o)}${condHTML(o)}
+  const nb=nearby(o,6);
+  return`<div class="dpad"><p class="why">${why}</p>
+    <div class="tags">${tagsOf(o).map(([i,l])=>`<span class="tag"><i>${i}</i>${l}</span>`).join('')}</div>
+    ${actsHTML(o)}
+    <div class="sec"><h5>Elevation <span>${fe(o.gain)} gain · ${routeType(o)}</span></h5>${profChart(o)||`<div class="prof"><div class="pl"><span>no profile yet</span></div></div>`}</div>
+    ${condHTML(o)}
     ${ROUTES[o.id]?`<div class="sec"><h5>Trail · 3D <span>drag to orbit</span></h5>${r3dHTML(o)}</div>`:''}
     <dl class="facts">${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}
+      <div><dt>Route</dt><dd>${routeType(o)} · ${fd(o.dist)} · est. ${estLabel(o)}</dd></div><div><dt>Getting there</dt><dd>${driveEst(o)} from ${esc(SET.home.name||'home')}</dd></div>
       <div><dt>Sunrise today</dt><dd class="tnum">${sun.rise}</dd></div><div><dt>Sunset today</dt><dd class="tnum">${sun.set}</dd></div></dl>
     <ul class="notes">${notes.map(n=>`<li class="${n[0]}">${n[1]}</li>`).join('')}</ul>
+    ${condHTML2(o)}
+    ${offlineHTML(o)}
+    <div class="sec"><h5>Nearby overnights <span>closest by air</span></h5><div class="near">${nb.map(([d,x])=>`<div class="nearc" data-near="${x.id}"><b>${esc(x.name)}</b><span>${fd(d)} away · ${fd(x.dist)} · +${fe(x.gain)}</span></div>`).join('')}</div></div>
     ${reviewsHTML(o)}
     <a class="gmap" href="https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
       <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.7-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.3 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.2"/></svg>Directions in Google Maps ↗</a></div>`;}
@@ -2379,7 +2508,7 @@ function parseQuery(q){const f={maxMi:null,minMi:null,maxFt:null,minFt:null,diff
   take(/\b(photo|photos|pictures?|photographed)\b/g,()=>{f.photo=true;f.chips.push(['With photo','photo']);});
   take(/\b(3d|route line|traced)\b/g,()=>{f.route=true;f.chips.push(['3D trail','route']);});
   const toks=normTok(s);
-  toks.forEach(w=>{if(WORD2KIND[w]&&!f.kinds.includes(WORD2KIND[w])){f.kinds.push(WORD2KIND[w]);f.chips.push([KIND[WORD2KIND[w]]||w,'kind:'+WORD2KIND[w]]);return;}
+  toks.forEach(w=>{if(WORD2KIND[w]){if(!f.kinds.includes(WORD2KIND[w])){f.kinds.push(WORD2KIND[w]);f.chips.push([KIND[WORD2KIND[w]]||w,'kind:'+WORD2KIND[w]]);}return;}
     if(STOP.has(w))return;f.terms.push(w);});
   /* region / land phrases: match against the region vocabulary */
   let phrase=' '+f.terms.join(' ')+' ';
@@ -2410,8 +2539,70 @@ function searchRun(q,sort){const f=parseQuery(q);
     short:(a,b)=>a[1].dist-b[1].dist,climb:(a,b)=>b[1].gain-a[1].gain};
   hits.sort(by[f.near&&sort==='rel'?'near':sort]||by.rel);
   return{f,hits:hits.map(h=>h[1])};}
+/* ═══ v3.2 data layer: units · photos · route facts · conditions · offline ═══ */
+const UNITS=()=>SET.units==='km'?'km':'mi';
+const fdv=mi=>{const v=UNITS()==='km'?mi*1.609344:mi;return (v<10?v.toFixed(1):v.toFixed(0)).replace(/\.0$/,'');};
+const fdu=()=>UNITS()==='km'?'km':'mi';
+const fev=ft=>UNITS()==='km'?Math.round(ft/3.28084).toLocaleString():Math.round(ft).toLocaleString();
+const feu=()=>UNITS()==='km'?'m':'ft';
+const fd=mi=>fdv(mi)+' '+fdu(),fe=ft=>fev(ft)+' '+feu();
+/* photos: hand-picked for the 200; Wikimedia Commons geotagged photos for the rest, fetched lazily, cached on device */
+const PHOTO=LS.get('fl.photo',{});let photoQ=[],photoBusy=0;
+function persistPhoto(){try{LS.set('fl.photo',PHOTO);}catch(e){}}
+function photoOf(o){if(o.img)return{u:lo(o.img),h:hi(o),c:o.credit||''};const p=PHOTO[o.id];return p&&p.u?{u:p.u,h:p.u.replace(/\/640px-/,'/1280px-'),c:p.c||'Wikimedia Commons'}:null;}
+function ensurePhoto(o){if(o.img)return Promise.resolve(photoOf(o));if(o.id in PHOTO)return Promise.resolve(photoOf(o));
+  return new Promise(res=>{photoQ.push([o,res]);pumpPhotos();});}
+function pumpPhotos(){while(photoBusy<3&&photoQ.length){const [o,res]=photoQ.shift();photoBusy++;
+  const head=normTok(o.name.split('—')[0]).filter(w=>w.length>3&&!['lake','lakes','peak','pass','camp','mount','mountain','creek','trail'].includes(w));
+  fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=${o.lat}|${o.lng}&ggsradius=1600&ggsnamespace=6&ggslimit=12&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=640`)
+   .then(r=>r.ok?r.json():null).then(j=>{const pages=j&&j.query&&j.query.pages?Object.values(j.query.pages):[];
+     const cands=pages.filter(p=>p.imageinfo&&p.imageinfo[0]&&/image\/(jpeg|png)/.test(p.imageinfo[0].mime||'')&&!/map|sign|logo|plaque|diagram|chart|panorama_annot|\.svg/i.test(p.title))
+       .map(p=>{const t=p.title.toLowerCase();const score=head.reduce((a,w)=>a+(t.includes(w)?2:0),0)+(/lake|peak|pass|glacier|falls|basin|meadow|ridge|summit/.test(t)?.5:0);return[score,p];}).sort((a,b)=>b[0]-a[0]);
+     const best=cands[0]&&cands[0][1];
+     if(!best){PHOTO[o.id]=0;persistPhoto();res(null);return;}
+     const ii=best.imageinfo[0];const artist=(ii.extmetadata&&ii.extmetadata.Artist&&ii.extmetadata.Artist.value||'').replace(/<[^>]+>/g,'').trim().slice(0,40);
+     PHOTO[o.id]={u:ii.thumburl,c:artist?artist+' · Wikimedia Commons':'Wikimedia Commons'};persistPhoto();res(photoOf(o));})
+   .catch(()=>{res(null);}).finally(()=>{photoBusy--;pumpPhotos();});}}
+function routeType(o){if(/loop/i.test(o.name))return'Loop';const r=ROUTES[o.id];if(!r||!r.pts||r.pts.length<3)return'Out & back';
+  const a=r.pts[0],b=r.pts[r.pts.length-1];const d=havMi({lat:a[1],lng:a[0]},{lat:b[1],lng:b[0]});return d<0.15&&r.km>1.5?'Loop':'Out & back';}
+function tagsOf(o){const t=[];t.push(['⛰','Overnight']);t.push([{lake:'💧',summit:'▲',pass:'⌒',glacier:'❄',coast:'〰',falls:'⌇',hot:'♨',camp:'△'}[o.cat]||'·',KIND[o.cat]||'Camp']);
+  if(o.wilderness||/Wilderness/.test(o.wild||''))t.push(['◈','Wilderness']);if(o.park)t.push(['★','National Park']);
+  t.push([o.cls==='permit'?'✎':'✓',o.cls==='permit'?'Permit required':'Walk-up']);
+  if(o.ele>=5500)t.push(['❆','Alpine']);else if(o.ele>=4000)t.push(['✿','Subalpine']);
+  if(o.ele>=6000)t.push(['☃','Snow into July']);if(ROUTES[o.id])t.push(['⟁','3D trail']);if(o.img)t.push(['◉','Photographed']);
+  t.push(['⇄',routeType(o)]);return t;}
+function profChart(o){const rec=ROUTES[o.id];let prof,lo_,hi_,km;
+  if(rec){prof=routeProfile(rec,60);lo_=Math.min(...prof);hi_=Math.max(...prof);km=rec.km;prof=prof.map(e=>e*3.28084);lo_*=3.28084;hi_*=3.28084;}
+  else if(o.prof){prof=o.prof.map(v=>o.lo+(o.hi-o.lo)*v/100);lo_=o.lo;hi_=o.hi;km=o.dist/2*1.609344;}else return'';
+  const W=600,H=96,pad=4;const n=prof.length;const y=v=>H-pad-((v-lo_)/Math.max(1,hi_-lo_))*(H-pad*2);
+  const pts=prof.map((v,i)=>[(i/(n-1))*W,y(v)]);const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  return`<div class="prof"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d} L ${W} ${H} L 0 ${H} Z" fill="url(#pfg)"/><path d="${d}" fill="none" stroke="#e9a94a" stroke-width="2.5" stroke-linejoin="round"/></svg>
+    <div class="pl"><span>0 ${fdu()} · ${fe(lo_)}</span><span>high ${fe(hi_)}</span><span>${fd(UNITS()==='km'?km/1.609344:km/1.609344)} one-way · ${fe(hi_)} at ${prof.indexOf(Math.max(...prof))>n/2?'the end':'mid-route'}</span></div></div>`;}
+function ratingDist(o){const rs=REVIEWS[o.id]||[];if(!rs.length)return'';const c=[5,4,3,2,1].map(s=>rs.filter(r=>r.r===s).length);const m=Math.max(...c,1);
+  return`<div class="rdist">${[5,4,3,2,1].map((s,i)=>`<div><span>${s}★</span><i><b style="width:${c[i]/m*100}%"></b></i><span>${c[i]}</span></div>`).join('')}</div>`;}
+function nearby(o,n){return OPTIONS.filter(x=>x!==o).map(x=>[havMi(o,x),x]).sort((a,b)=>a[0]-b[0]).slice(0,n||5);}
+const COND=LS.get('fl.cond',{});const CONDTAGS=['Snow on trail','Bugs','Water running','Blowdowns','Wildflowers','Crowded','Muddy','Smoke','Bridge out','Great camps'];
+function condHTML2(o){const rs=(COND[o.id]||[]).slice().reverse();
+  return`<div class="sec" data-crep="${o.id}"><h5>Trail conditions <span>${rs.length?rs.length+' report'+(rs.length>1?'s':''):'be the first'}</span></h5>
+    <div class="condtags" data-ctags="${o.id}">${CONDTAGS.map(t=>`<button type="button" data-ct="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <div class="row" style="display:flex;gap:8px;margin-top:8px"><input class="cnote" placeholder="One line — e.g. snow from 5,200 ft" maxlength="120" style="flex:1;min-width:0;background:var(--paper2);border:1.5px solid var(--pline);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--ink);outline:none"><button type="button" class="btn paper sm" data-cpost="${o.id}">Report</button></div>
+    <div class="creps">${rs.map(r=>`<div class="crep"><b>${r.t.map(esc).join(' · ')}</b>${r.n?' — '+esc(r.n):''}<small>${fmtDate(r.d)}${r.who?' · '+esc(r.who):''}</small></div>`).join('')}</div></div>`;}
+/* offline: warm the map + terrain + imagery tiles around a hike so the map works without signal */
+const OFFL=LS.get('fl.offline',{});
+function tileRange(bb,z){const n=2**z;const x=lng=>Math.floor((lng+180)/360*n);const y=lat=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);};
+  const out=[];for(let X=x(bb[0]);X<=x(bb[2]);X++)for(let Y=y(bb[3]);Y<=y(bb[1]);Y++)out.push([z,X,Y]);return out;}
+function offlineUrls(o){const rec=ROUTES[o.id];const pts=rec?rec.pts.map(p=>[p[0],p[1]]):[[o.lng,o.lat]];
+  const pad=0.02;const bb=[Math.min(...pts.map(p=>p[0]))-pad,Math.min(...pts.map(p=>p[1]))-pad,Math.max(...pts.map(p=>p[0]))+pad,Math.max(...pts.map(p=>p[1]))+pad];
+  const urls=[];const base=typeof ASSET_BASE==='string'?ASSET_BASE:'';
+  [9,10,11,12,13].forEach(z=>tileRange(bb,z).forEach(([z,x,y])=>{urls.push(`https://tiles.openfreemap.org/planet/${z}/${x}/${y}.pbf`);if(z>=11)urls.push(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`);}));
+  [8,9,10,11].forEach(z=>tileRange(bb,z).forEach(([z,x,y])=>urls.push(`${base||new URL('.',location.href).href}dem/${z}/${x}/${y}.png`)));
+  return urls.slice(0,420);}
+function offlineHTML(o){const st=OFFL[o.id];return`<div class="sec"><h5>Offline map <span>${st?'saved '+fmtDate(st.d):'not saved'}</span></h5>
+  <div class="offl" data-offl="${o.id}"><span>${st?'Map, terrain and imagery for this hike are on this device.':'Save the map, terrain and imagery around this hike for no-signal days.'}</span><div class="pbar"><i></i></div><button type="button" class="btn paper sm" data-offsave="${o.id}">${st?'Refresh':'Save offline'}</button></div></div>`;}
+function safetyText(o,date){const d=date?new Date(date+'T12:00:00'):new Date();const back=new Date(d);back.setDate(back.getDate()+1);
+  const th=trailheadOf(o);return`TRIP PLAN — ${o.name}\nDate: ${d.toLocaleDateString()} · back by ${back.toLocaleDateString()} 6 PM\nRoute: ${fd(o.dist)} round trip, +${fe(o.gain)}, ${DIFFL[difficulty(o)]}${ROUTES[o.id]?' · '+routeType(o):''}\nTrailhead: ${th.lat.toFixed(5)}, ${th.lng.toFixed(5)} (https://maps.google.com/?q=${th.lat.toFixed(5)},${th.lng.toFixed(5)})\nDestination: ${o.lat.toFixed(5)}, ${o.lng.toFixed(5)} · ${o.ele?fe(o.ele)+' elevation':''}\nLand: ${o.wild||o.region} · ${o.cls==='permit'?'NP permit':'self-issue permit'}\nIf you have not heard from me by the time above, call the county sheriff for ${o.wild||o.region} and give them this plan.\n— sent from Far List`;}
 
-var hoverPin=function(){},applyPinFilter=function(){},addPinLayers=function(){};
+var hoverPin=function(){},applyPinFilter=function(){},addPinLayers=function(){},addBaseLayers=function(){};
 function boot(){
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const isMobile=()=>matchMedia('(max-width:920px)').matches;
@@ -2454,7 +2645,7 @@ function boot(){
   setTimeout(()=>{document.querySelectorAll('.maplibregl-ctrl-attrib')
     .forEach(el=>el.classList.remove('maplibregl-compact-show'));},400);
 
-  map.on('load',()=>{
+  addBaseLayers=function(){if(map.getSource('dem'))return;
     const firstSym=(map.getStyle().layers.find(l=>l.type==='symbol')||{}).id;
     /* terrain hillshade under the labels — real topography for a hiking map */
     /* self-hosted WA terrain (the AWS bucket serves no CORS headers — browsers reject it).
@@ -2487,8 +2678,8 @@ function boot(){
       filter:['==',['get','id'],''],layout:{'line-cap':'round','line-join':'round'},
       paint:{'line-color':'#f3ead6',
         'line-width':['interpolate',['linear'],['zoom'],10,2.6,14.5,5.5]}});
-    fitAllReady=true;
-  });
+    fitAllReady=true;};
+  map.on('load',()=>addBaseLayers());
 
   /* dive to the route's end — used by the pill button and water clicks */
   function diveToEnd(){
@@ -2584,7 +2775,7 @@ function boot(){
     try{map.setFilter('hike-num',pinFilter(true));}catch(e){}};
   let pinLayersReady=false;
   addPinLayers=function(){
-    if(!map||pinLayersReady)return;
+    if(!map||(pinLayersReady&&map.getSource('hikes')))return;
     try{
       if(!map.getSource('hikes'))map.addSource('hikes',{type:'geojson',data:pinFC});
       if(!map.getLayer('hike-dot'))map.addLayer({id:'hike-dot',type:'circle',source:'hikes',
@@ -2678,8 +2869,8 @@ function boot(){
     const hudSet=(id,v,s)=>{const m=document.getElementById(id);
       m.querySelector('.fv').textContent=v;
       const fs=m.querySelector('.fs');if(!fs.classList.contains('fsvg'))fs.textContent=s;};
-    hudSet('fm-dist',o.dist+' mi',(rec?rec.km.toFixed(1)+' km one-way':'')+(o.drive?(rec?' · ':'')+o.drive+' drive':''));
-    hudSet('fm-climb','+'+o.gain.toLocaleString()+' ft','');
+    hudSet('fm-dist',fd(o.dist),(rec?fd(rec.km/1.609344)+' one-way':'')+(o.drive?(rec?' · ':'')+o.drive+' drive':''));
+    hudSet('fm-climb','+'+fe(o.gain),'');
     document.querySelector('#fm-climb .fsvg').innerHTML=elevSVG(o,120);
     hudSet('fm-light',sun.set,'sunrise '+sun.rise);
     hudSet('fm-wx','—','fetching…');
@@ -2745,7 +2936,7 @@ function boot(){
   /* ── routes (lazy, 1.6 MB) ── */
   let ROUTES_LOADED=false,routesP=null;
   function ensureRoutes(){if(ROUTES_LOADED)return Promise.resolve();
-    if(!routesP)routesP=fetch('https://alexanderihyde-sudo.github.io/far-list/routes.json').then(r=>r.ok?r.json():{}).then(j=>{Object.keys(j).forEach(k=>{if(!ROUTES[k])ROUTES[k]=j[k];});ROUTES_LOADED=true;}).catch(()=>{ROUTES_LOADED=true;});
+    if(!routesP)routesP=fetch('https://alexanderihyde-sudo.github.io/far-list/routes.json').then(r=>r.ok?r.json():{}).then(j=>{Object.keys(j).forEach(k=>{if(!ROUTES[k])ROUTES[k]=j[k];});Object.entries(ROUTE_ALIAS).forEach(([cid,aid])=>{if(!ROUTES[cid]&&ROUTES[aid])ROUTES[cid]=ROUTES[aid];});ROUTES_LOADED=true;}).catch(()=>{ROUTES_LOADED=true;});
     return routesP;}
   if('requestIdleCallback' in window)requestIdleCallback(()=>ensureRoutes(),{timeout:3000});else setTimeout(()=>ensureRoutes(),1200);
   /* ── filters ── */
@@ -2804,7 +2995,7 @@ function boot(){
     pop.innerHTML=key==='all'?['diff','len','gain','kind','region','cls','more'].map(k=>blocks[k]()).join('<div style="height:12px"></div>'):blocks[key]();
     pop.classList.add('open');
     if(isMobile()){pop.style.cssText='left:12px;right:12px;bottom:calc(var(--tab) + 12px + env(safe-area-inset-bottom));top:auto;max-width:none;max-height:62vh';}
-    else{const r=anchor.getBoundingClientRect();pop.style.cssText=`left:${Math.min(r.left,innerWidth-340)}px;top:${r.bottom+8}px`;}
+    else{const r=anchor.getBoundingClientRect();pop.style.cssText=`left:${Math.min(r.left,innerWidth-340)}px;top:${r.bottom+8}px`;const ph=pop.offsetHeight;if(r.bottom+8+ph>innerHeight-12)pop.style.top=Math.max(12,innerHeight-12-ph)+'px';}
     pop.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{const s=b.dataset.set,v=b.dataset.v;
       if(s==='kinds'||s==='more'){F[s].has(v)?F[s].delete(v):F[s].add(v);}else F[s]=F[s]===v?null:v;
       applyFilter();openPop(key,anchor);}));
@@ -2812,27 +3003,28 @@ function boot(){
   function passesExcept(o,key){const save={diff:F.diff,len:F.len,gain:F.gain,region:F.region,cls:F.cls,kinds:new Set(F.kinds),more:new Set(F.more)};
     const map2={diff:'diff',len:'len',gain:'gain',region:'region',cls:'cls',kind:'kinds',more:'more',all:null};const k=map2[key];
     if(k==='kinds'||k==='more')F[k]=new Set();else if(k)F[k]=null;const r=passes(o);Object.assign(F,{diff:save.diff,len:save.len,gain:save.gain,region:save.region,cls:save.cls});F.kinds=save.kinds;F.more=save.more;return r;}
+  pop.addEventListener('click',e=>e.stopPropagation());   /* a re-rendered popover must not look like an outside click */
   document.addEventListener('click',e=>{if(pop.classList.contains('open')&&!pop.contains(e.target))pop.classList.remove('open');});
   $('sort').addEventListener('change',e=>{SORT=e.target.value;applyFilter();});
   /* ── cards ── */
-  function metaHTML(o){const a=reviewAgg(o.id);return`${starsSVG(ratingOf(o),10)}<span class="rev">${a.n?a.n:''}</span><span class="dot">·</span><b>${o.dist}</b> mi<span class="dot">·</span><b>${o.gain.toLocaleString()}</b> ft<span class="dot">·</span>${estLabel(o)}`;}
+  function metaHTML(o){const a=reviewAgg(o.id);return`${starsSVG(ratingOf(o),10)}<span class="rev">${a.n?a.n:''}</span><span class="dot">·</span><b>${fdv(o.dist)}</b> ${fdu()}<span class="dot">·</span><b>${fev(o.gain)}</b> ${feu()}<span class="dot">·</span>${estLabel(o)}`;}
   function buildCard(o,i){
     const el=document.createElement('article');const hero=i===0;
     el.className='card '+(hero?'hero':'row');el.dataset.id=o.id;el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-expanded','false');el.style.animationDelay=Math.min(i,12)*45+'ms';
     const d=difficulty(o);
     el.innerHTML=(hero
-      ?`<div class="ph${o.img?'':' pf'}">${o.img?`<img src="${hi(o)}" alt="${esc(o.name)}" width="800" height="500" decoding="async" fetchpriority="high"><span class="cred">© ${esc(o.credit||'')}</span>`:profSVG(o,440,275)}
+      ?`<div class="ph${photoOf(o)?'':' pf'}" data-photo="${o.id}" data-hero="1">${photoOf(o)?`<img src="${photoOf(o).h}" alt="${esc(o.name)}" width="800" height="500" decoding="async" fetchpriority="high"><span class="cred">© ${esc(photoOf(o).c)}</span>`:profSVG(o,440,275)}
           <span class="badge stamp ${o.cls}">${S[o.cls]}</span><span class="rk">${o.rank}</span>
           <div class="cap"><h3>${esc(o.name)}</h3><div class="loc"><span>${esc(o.wild||o.loc||o.region)}</span><span class="stamp ${d}" style="transform:none">${DIFFL[d]}</span></div></div></div>
         ${statStrip(o)}`
       :`<div class="rbody">
-          <div class="rthumb${o.img?'':' pf'}">${o.img?`<img src="${lo(o.img)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${o.img}'">`:`${profSVG(o,84,84)}<span class="pfk">${KIND[o.cat]||''}</span>`}<span class="rnum">${o.rank}</span></div>
+          <div class="rthumb${photoOf(o)?'':' pf'}" data-photo="${o.id}">${photoOf(o)?`<img src="${photoOf(o).u}" alt="" loading="lazy" decoding="async">`:`${profSVG(o,84,84)}<span class="pfk">${KIND[o.cat]||''}</span>`}<span class="rnum">${o.rank}</span></div>
           <div class="rmid"><div class="rtop"><span class="stamp ${o.cls}">${S[o.cls]}</span><span class="stamp ${d}">${DIFFL[d]}</span></div>
             <h3>${esc(o.name)}</h3><div class="rloc">${esc(o.wild||o.loc||o.region)}</div>
             <div class="rmeta">${metaHTML(o)}</div></div>
           <div class="rside">${favHTML(o.id)}<span class="chev">${ICO.chev}</span></div></div>`)
       +`<div class="detail"><div class="dinner">${hero?'':statStrip(o)}${detailHTML(o)}</div></div>`;
-    el.addEventListener('click',e=>{if(e.target.closest('.fav,.acts,.rvform,[data-rvshare],a,.r3d'))return;select(o.id,{fly:true});});
+    el.addEventListener('click',e=>{if(e.target.closest('.fav,.detail'))return;select(o.id,{fly:true});});   /* only the card head toggles; the detail body is interactive */
     el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===el){e.preventDefault();select(o.id,{fly:true});}});
     el.addEventListener('mouseenter',()=>{if(!isMobile())hoverPin(o.id);});
     el.addEventListener('mouseleave',()=>{if(!isMobile())hoverPin(openId);});
@@ -2841,14 +3033,17 @@ function boot(){
   function renderMore(){const frag=document.createDocumentFragment();const end=Math.min(shown+PAGE,view.length);
     for(let i=shown;i<end;i++)frag.appendChild(buildCard(view[i],i));shown=end;stack.insertBefore(frag,sentinel);if(shown>=view.length)io.unobserve(sentinel);}
   const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))renderMore();},{root:null,rootMargin:'700px'});
-  function resetList(){stack.querySelectorAll('.card').forEach(n=>n.remove());if(!sentinel.parentNode)stack.appendChild(sentinel);shown=0;io.observe(sentinel);renderMore();if(view.length>PAGE)renderMore();}
+  function resetList(){stack.querySelectorAll('.card').forEach(n=>n.remove());if(!sentinel.parentNode)stack.appendChild(sentinel);shown=0;io.observe(sentinel);renderMore();if(view.length>PAGE)renderMore();
+    /* a re-render must not lose the open hike */
+    if(openId&&view.some(o=>o.id===openId)){const i=view.findIndex(o=>o.id===openId);while(shown<=i&&shown<view.length)renderMore();const c=stack.querySelector(`.card[data-id="${openId}"]`);
+      if(c){c.classList.add('on');c.setAttribute('aria-expanded','true');const o=OPTIONS.find(x=>x.id===openId);mountWx(o);mountCond(o);r3dMount(c.querySelector('.r3d'));}}}
   stack.appendChild(sentinel);
   /* ── deck (mobile) ── */
   function buildDeck(){deck.querySelectorAll('.dcard').forEach(n=>n.remove());
     view.slice(0,60).forEach(o=>{const el=document.createElement('div');el.className='dcard';el.dataset.id=o.id;
-      el.innerHTML=`<div class="dph${o.img?'':' pf'}">${o.img?`<img src="${lo(o.img)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${o.img}'">`:profSVG(o,104,104)}<span class="dnum">${o.rank}</span></div>
+      el.innerHTML=`<div class="dph${photoOf(o)?'':' pf'}" data-photo="${o.id}">${photoOf(o)?`<img src="${photoOf(o).u}" alt="" loading="lazy" decoding="async">`:profSVG(o,104,104)}<span class="dnum">${o.rank}</span></div>
         <div class="db"><div class="rtop"><span class="stamp ${o.cls}">${S[o.cls]}</span></div><h4>${esc(o.name)}</h4>
-        <span class="dmeta">${starsSVG(ratingOf(o),9)}<b>${o.dist}</b> mi · <b>${o.gain.toLocaleString()}</b> ft</span></div>`;
+        <span class="dmeta">${starsSVG(ratingOf(o),9)}<b>${fdv(o.dist)}</b> ${fdu()} · <b>${fev(o.gain)}</b> ${feu()}</span></div>`;
       el.addEventListener('click',()=>openSheet(o.id));deck.appendChild(el);});}
   function markSel(id){selId=id;deck.querySelectorAll('.dcard').forEach(c=>c.classList.toggle('on',c.dataset.id===id));setSel(id);
     const o=OPTIONS.find(x=>x.id===id);if(!o||!map)return;const z=Math.max(map.getZoom(),9);
@@ -2867,16 +3062,17 @@ function boot(){
     document.querySelectorAll('#stack .card').forEach(c=>{const on=c.dataset.id===openId;c.classList.toggle('on',on);c.setAttribute('aria-expanded',on?'true':'false');});
     setSel(openId);try{history.replaceState(null,'',openId?'#'+openId:location.pathname+location.search);}catch(e){}
     if(!openId){r3dUnmount();flyoverEnd();return;}
+    LS.set('fl.last',id);
     const o=OPTIONS.find(x=>x.id===id),card=document.querySelector(`#stack .card[data-id="${id}"]`);
-    if(card)setTimeout(()=>card.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'}),120);
+    if(card)setTimeout(()=>{const far=Math.abs(card.offsetTop-stack.scrollTop)>2500;card.scrollIntoView({block:far?'start':'nearest',behavior:(reduced||far)?'auto':'smooth'});},120);
     r3dMount(card&&card.querySelector('.r3d'));mountWx(o);mountCond(o);
     ensureRoutes().then(()=>{if(openId===id&&ROUTES[id]&&card&&!card.querySelector('.r3d'))refreshDetail(id);});
     if(fly&&map)flyoverStart(id);}
   /* ── sheet (mobile) ── */
   const sheet=$('sheet'),sc=$('sheetContent');
-  function openSheet(id){const o=OPTIONS.find(x=>x.id===id);if(!o)return;selId=id;openId=id;sc.dataset.id=id;
+  function openSheet(id){const o=OPTIONS.find(x=>x.id===id);if(!o)return;selId=id;openId=id;sc.dataset.id=id;LS.set('fl.last',id);
     sc.innerHTML=`<button class="sclose" aria-label="Close">✕</button>
-      <div class="shero${o.img?'':' pf'}">${o.img?`<img src="${hi(o)}" alt="${esc(o.name)}"><span class="cred">© ${esc(o.credit||'')}</span>`:profSVG(o,390,220)}</div>
+      <div class="shero${photoOf(o)?'':' pf'}" data-photo="${o.id}" data-hero="1">${photoOf(o)?`<img src="${photoOf(o).h}" alt="${esc(o.name)}"><span class="cred">© ${esc(photoOf(o).c)}</span>`:profSVG(o,390,220)}</div>
       <div class="shd"><div class="rtop"><span class="stamp ${o.cls}">${S[o.cls]}</span><span class="stamp ${difficulty(o)}">${DIFFL[difficulty(o)]}</span><span class="rev">No. ${o.rank}</span></div>
         <h2>${esc(o.name)}</h2><div class="sloc"><span>${esc(o.wild||o.loc||o.region)}</span>${starsSVG(ratingOf(o),11)}</div></div>
       <div class="sstrip">${statStrip(o)}</div>${detailHTML(o)}`;
@@ -2909,9 +3105,9 @@ function boot(){
     $('pSaved').textContent=n;$('pHiked').textContent=HIKED.length;$('pMiles').textContent=Math.round(mi).toLocaleString();$('pGain').textContent=Math.round(ft).toLocaleString();}
   /* ── shared rows (search, saved, hiked) ── */
   function appRow(o,extra){const r=document.createElement('div');r.className='approw';const d=difficulty(o);
-    r.innerHTML=`${o.img?`<img src="${lo(o.img)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${o.img}'">`:`<span class="approw-pf">${profSVG(o,64,64)}</span>`}
+    r.innerHTML=`${photoOf(o)?`<img src="${photoOf(o).u}" alt="" loading="lazy">`:`<span class="approw-pf" data-photo="${o.id}">${profSVG(o,64,64)}</span>`}
       <div class="t"><b>${esc(o.name)}</b><span>${esc(o.wild||o.loc||o.region)}</span>
-        <div class="mt">${starsSVG(ratingOf(o),9)}<span class="stamp ${d}" style="transform:none;padding:1px 6px">${DIFFL[d]}</span><b>${o.dist}</b> mi · <b>${o.gain.toLocaleString()}</b> ft${extra?' · '+extra:''}</div></div>
+        <div class="mt">${starsSVG(ratingOf(o),9)}<span class="stamp ${d}" style="transform:none;padding:1px 6px">${DIFFL[d]}</span><b>${fdv(o.dist)}</b> ${fdu()} · <b>${fev(o.gain)}</b> ${feu()}${extra?' · '+extra:''}</div></div>
       <div class="r">${favHTML(o.id)}<span class="rev">${driveEst(o)}</span></div>`;
     r.addEventListener('click',e=>{if(e.target.closest('.fav'))return;openHike(o.id);});return r;}
   function openHike(id){const o=OPTIONS.find(x=>x.id===id);if(!o)return;
@@ -2919,7 +3115,7 @@ function boot(){
     else{go('explore');if(!view.some(x=>x.id===id)){F.diff=F.len=F.gain=F.region=F.cls=null;F.kinds.clear();F.more.clear();applyFilter();}
       const i=view.findIndex(x=>x.id===id);while(shown<=i&&shown<view.length)renderMore();setTimeout(()=>select(id,{fly:true,force:true}),60);}}
   /* ── screens / navigation ── */
-  const SCREENS=['search','list','saved','track','plan','profile'];
+  const SCREENS=['home','search','list','saved','track','plan','profile'];
   function hostRail(){const rail=$('rail'),sl=$('screen-list'),home=$('mtop');const inList=isMobile()&&document.body.dataset.tab==='list';
     if(inList&&rail.parentNode!==sl)sl.appendChild(rail);else if(!inList&&rail.parentNode===sl)home.parentNode.insertBefore(rail,home);}
   function go(t){if(t==='list'&&!isMobile())t='explore';document.body.dataset.tab=t;
@@ -2927,11 +3123,13 @@ function boot(){
     document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===t));
     $('menu').classList.remove('open');pop.classList.remove('open');hostRail();
     if(t==='explore'&&map)setTimeout(()=>map.resize(),60);
-    if(t==='search'){setTimeout(()=>$('sq').focus(),50);renderSearch();}
+    if(t==='search'){if(!isMobile())setTimeout(()=>$('sq').focus(),50);renderSearch();}
+    if(t==='home')renderHome();
     if(t==='saved')renderSaved();if(t==='track')trackScreen();if(t==='plan')planScreen();if(t==='profile')profileScreen();
     window.scrollTo(0,0);}
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-  $('brandBtn').addEventListener('click',()=>go('explore'));
+  $('brandBtn').addEventListener('click',()=>go('home'));
+  $('hSearch').addEventListener('click',()=>{go('search');setTimeout(()=>$('sq').focus(),80);});
   $('menuBtn').addEventListener('click',()=>$('menu').classList.add('open'));$('menuClose').addEventListener('click',()=>$('menu').classList.remove('open'));
   addEventListener('resize',()=>{hostRail();if(!isMobile()&&document.body.dataset.tab==='list')go('explore');});
   window.addEventListener('keydown',e=>{
@@ -2981,7 +3179,13 @@ function boot(){
       if(act==='save')toggleFav(o.id);else if(act==='hiked')markHiked(o);
       else if(act==='track'){TRK.hike=o;closeSheet();go('track');}
       else if(act==='plan'){PLAN.hike=o;closeSheet();go('plan');}
-      else if(act==='share')shareHike(o);else if(act==='print')printHike(o);return;}
+      else if(act==='share')shareHike(o);else if(act==='print')printHike(o);
+      else if(act==='list')listPicker(o,a);else if(act==='safety'){const t=safetyText(o,PLAN.date);if(NATIVE)nat({cmd:'share',text:t});else if(navigator.share)navigator.share({text:t}).catch(()=>{});else copy(t,'Trip plan copied — paste it to someone who will notice if you are late');}return;}
+    const os=e.target.closest('[data-offsave]');if(os){e.stopPropagation();saveOffline(OPTIONS.find(x=>x.id===os.dataset.offsave));return;}
+    const ct=e.target.closest('[data-ct]');if(ct){e.stopPropagation();ct.classList.toggle('on');return;}
+    const cp=e.target.closest('[data-cpost]');if(cp){e.stopPropagation();const sec=cp.closest('[data-crep]');const tags=[...sec.querySelectorAll('[data-ct].on')].map(b=>b.dataset.ct);const note=sec.querySelector('.cnote').value.trim();
+      if(!tags.length&&!note)return toast('Pick a condition or write one line');(COND[cp.dataset.cpost]=COND[cp.dataset.cpost]||[]).push({t:tags,n:note,d:Date.now(),who:SET.name||''});LS.set('fl.cond',COND);toast('Condition reported · stored on this device');refreshDetail(cp.dataset.cpost);return;}
+    const nb=e.target.closest('[data-near]');if(nb){e.stopPropagation();openHike(nb.dataset.near);return;}
     const st=e.target.closest('.rvform .pick button');if(st){e.stopPropagation();const p=st.parentNode;p.dataset.r=st.dataset.r;p.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.r<=+st.dataset.r));return;}
     const rp=e.target.closest('[data-rvpost]');if(rp){e.stopPropagation();const form=rp.closest('form'),r=+(form.querySelector('.pick').dataset.r||0);
       if(!r)return toast('Pick a star rating first');const t=form.querySelector('[name=t]').value.trim(),n=form.querySelector('[name=n]').value.trim();
@@ -3005,6 +3209,8 @@ function boot(){
   /* ── layers ── */
   function toggleSat(){satOn=!satOn;$('lySat').classList.toggle('on',satOn);if(map&&map.getLayer('sat'))map.setLayoutProperty('sat','visibility',satOn?'visible':'none');}
   $('lySat').addEventListener('click',toggleSat);
+  $('lyDay').addEventListener('click',()=>setMapStyle(MAPSTYLE==='day'?'night':'day'));
+  $('ly3d').addEventListener('click',toggle3D);
   $('lyGo').addEventListener('click',()=>{F.cls=F.cls==='permit'?null:(F.cls==='go'?null:'permit');$('lyGo').classList.toggle('on',F.cls!=='permit');$('lyPermit').classList.toggle('on',F.cls!=='go');applyFilter();});
   $('lyPermit').addEventListener('click',()=>{F.cls=F.cls==='go'?null:(F.cls==='permit'?null:'go');$('lyGo').classList.toggle('on',F.cls!=='permit');$('lyPermit').classList.toggle('on',F.cls!=='go');applyFilter();});
   /* ── hike pickers (track + plan) ── */
@@ -3159,7 +3365,7 @@ function boot(){
   $('fbBtn').addEventListener('click',()=>{const rep=`Far List beta feedback\nbuild: ${BUILD}\ndevice: ${navigator.userAgent}\nscreen: ${innerWidth}x${innerHeight} dpr ${devicePixelRatio}\nwhere: ${document.body.dataset.tab}${openId?' · hike '+openId:''}\nsaved ${FAVS.size} · hiked ${HIKED.length} · reviews ${Object.keys(REVIEWS).length}\nlast error: ${LAST_ERR||'none'}\n\nWhat happened:\n\nWhat I expected:\n`;copy(rep,'Report copied — paste it into a message');});
   /* ── welcome ── */
   {const w=$('welcome');$('wBuild').textContent=BUILD;$('mBuild').textContent=BUILD;
-    const go1=()=>{w.classList.add('off');SET.seen=true;persist.set();setTimeout(()=>{if(map)map.resize();},400);};
+    const go1=()=>{w.classList.add('off');SET.seen=true;persist.set();go('home');setTimeout(()=>{if(map)map.resize();},400);};
     $('wGo').addEventListener('click',go1);$('wNear').addEventListener('click',()=>{useLocation(()=>{SORT='near';$('sort').value='near';applyFilter();});go1();});
     $('wTotal').textContent=OPTIONS.length.toLocaleString();
     {const N=OPTIONS.length,W=OPTIONS.filter(o=>o.wilderness||/Wilderness/.test(o.wild||'')).length,R=new Set(OPTIONS.map(o=>o.wild||o.region)).size,P=OPTIONS.filter(o=>o.img).length;
@@ -3167,8 +3373,11 @@ function boot(){
      const lbl=w.querySelectorAll('.stat span');if(lbl[2])lbl[2].textContent='photographed';
      $('gq').placeholder=`Search ${N.toLocaleString()} overnights — try “lakes under 10 mi no permit”`;const me=document.querySelector('#menu [data-go="explore"] em');if(me)me.textContent='map · '+N.toLocaleString();}
     if(SET.seen)w.classList.add('off');
-    else{w.querySelectorAll('[data-count]').forEach(el=>{const n=+el.dataset.count,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-k,3);el.textContent=Math.round(n*e).toLocaleString();if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);});}
+    go('home');
+    if(!SET.seen){w.querySelectorAll('[data-count]').forEach(el=>{const n=+el.dataset.count,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-k,3);el.textContent=Math.round(n*e).toLocaleString();if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);});}
     setTimeout(()=>{const h=w.querySelector('h1');if(h)h.classList.add('done');},1300);}
+  {const sp=$('splash');const t0=performance.now();const done=()=>{sp.classList.add('off');setTimeout(()=>sp.remove(),500);};
+    setTimeout(done,Math.max(0,1000-(performance.now()-t0)));}
   /* ── ticker ── */
   {const top=OPTIONS.slice().sort(SORTS.top).slice(0,8).map(o=>o.name.split('—')[0].trim());
     const items=[`${OPTIONS.length.toLocaleString()} overnights measured`,'live mountain weather','air quality now','NWS alerts','3D trail flyovers','GPS tracker · off-route alerts','free · all of it',...top,'beta build '+BUILD];
@@ -3186,8 +3395,95 @@ function boot(){
   const initial=location.hash.slice(1);
   if(initial&&OPTIONS.some(o=>o.id===initial))setTimeout(()=>openHike(initial),700);
   addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&OPTIONS.some(o=>o.id===h)&&h!==openId)openHike(h);});
-  if(isMobile())markSel(selId);
   hostRail();
+
+  /* ═══ v3.2 app features ═══ */
+  /* units */
+  document.querySelectorAll('[data-unit]').forEach(b=>{b.classList.toggle('on',b.dataset.unit===UNITS());b.addEventListener('click',()=>{SET.units=b.dataset.unit;persist.set();
+    document.querySelectorAll('[data-unit]').forEach(x=>x.classList.toggle('on',x===b));applyFilter();renderHome();if(document.body.dataset.tab==='search')renderSearch();toast('Units: '+(UNITS()==='km'?'kilometres & metres':'miles & feet'));});});
+  /* lazy photos: any placeholder that scrolls into view asks Commons once */
+  const PIO=new IntersectionObserver(es=>{es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target;PIO.unobserve(el);const o=OPTIONS.find(x=>x.id===el.dataset.photo);if(!o)return;
+    ensurePhoto(o).then(ph=>{if(!ph||!document.contains(el))return;const hero=el.dataset.hero==='1';const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.src=hero?ph.h:ph.u;
+      img.onerror=()=>{img.remove();};el.querySelectorAll('svg.pfsvg,.pfk').forEach(n=>n.remove());el.classList.remove('pf');el.insertBefore(img,el.firstChild);
+      if(hero){const c=document.createElement('span');c.className='cred';c.textContent='© '+ph.c;el.appendChild(c);}});});},{rootMargin:'300px'});
+  const photoWatch=()=>document.querySelectorAll('[data-photo].pf,.approw-pf[data-photo]').forEach(el=>PIO.observe(el));
+  new MutationObserver(()=>{clearTimeout(photoWatch._t);photoWatch._t=setTimeout(photoWatch,120);}).observe(document.body,{childList:true,subtree:true});
+  photoWatch();
+  /* map styles + 3D terrain */
+  let MAPSTYLE='night',TER3D=false;
+  function setMapStyle(name){if(!map||name===MAPSTYLE)return;MAPSTYLE=name;$('lyDay').classList.toggle('on',name==='day');
+    const style=name==='day'?'https://tiles.openfreemap.org/styles/bright':NIGHT_FOREST;
+    map.setStyle(style,{diff:false});
+    map.once('style.load',()=>{try{addBaseLayers();addPinLayers();applyPinFilter();
+      if(map.getLayer('sat'))map.setLayoutProperty('sat','visibility',satOn?'visible':'none');if(TER3D&&map.getSource('dem'))map.setTerrain({source:'dem',exaggeration:1.2});}catch(e){}});
+    document.body.classList.toggle('daymap',name==='day');}
+  function toggle3D(){if(!map)return;TER3D=!TER3D;$('ly3d').classList.toggle('on',TER3D);
+    if(TER3D){if(map.getSource('dem'))map.setTerrain({source:'dem',exaggeration:1.2});map.easeTo({pitch:52,duration:900});}
+    else{map.setTerrain(null);map.easeTo({pitch:0,duration:700});}}
+  /* lists */
+  const LISTS=LS.get('fl.lists',[]);const saveLists=()=>{LS.set('fl.lists',LISTS);$('lsN').textContent=LISTS.length;};
+  $('newListBtn').addEventListener('click',()=>{const n=$('newList').value.trim();if(!n)return;LISTS.push({id:'l'+Date.now().toString(36),name:n,ids:[]});saveLists();$('newList').value='';renderSaved();toast('List created');});
+  function listPicker(o,anchor){pop.innerHTML=`<h4>Add to a list</h4><div class="opts col">${LISTS.map(l=>`<button data-list="${l.id}" class="${l.ids.includes(o.id)?'on':''}">${esc(l.name)}<span class="n">${l.ids.length}</span></button>`).join('')||'<div style="font-size:12px;color:var(--ink3);font-weight:600">No lists yet — make one below.</div>'}</div>
+      <div class="row" style="display:flex;gap:8px;margin-top:10px"><input id="popNewList" placeholder="New list name" style="flex:1;min-width:0;background:var(--paper2);border:1.5px solid var(--pline);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--ink);outline:none"><button class="btn paper sm" id="popNewListBtn">Create</button></div>`;
+    pop.classList.add('open');if(isMobile())pop.style.cssText='left:12px;right:12px;bottom:calc(var(--tab) + 12px + env(safe-area-inset-bottom));top:auto;max-width:none;max-height:62vh';
+    else{const r=anchor.getBoundingClientRect();pop.style.cssText=`left:${Math.min(r.left,innerWidth-340)}px;top:${r.bottom+8}px`;const ph=pop.offsetHeight;if(r.bottom+8+ph>innerHeight-12)pop.style.top=Math.max(12,innerHeight-12-ph)+'px';}
+    pop.querySelectorAll('[data-list]').forEach(b=>b.addEventListener('click',()=>{const l=LISTS.find(x=>x.id===b.dataset.list);const i=l.ids.indexOf(o.id);i>-1?l.ids.splice(i,1):l.ids.push(o.id);saveLists();toast(i>-1?'Removed from '+l.name:'Added to '+l.name);listPicker(o,anchor);}));
+    $('popNewListBtn').addEventListener('click',()=>{const n=$('popNewList').value.trim();if(!n)return;LISTS.push({id:'l'+Date.now().toString(36),name:n,ids:[o.id]});saveLists();toast('Added to '+n);listPicker(o,anchor);});}
+  function renderLists(){const box=$('listsList');box.innerHTML='';if(!LISTS.length){box.innerHTML='<div class="emptystate"><b>No lists yet</b><span>Make one above, or press “List” on any hike.</span></div>';return;}
+    LISTS.forEach(l=>{const wrap=document.createElement('div');wrap.className='tile';wrap.style.padding='12px 14px';
+      wrap.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b style="font-family:var(--display);font-size:19px;font-weight:600">${esc(l.name)}</b><small style="display:block;color:var(--cream3);font-weight:600;margin-top:2px">${l.ids.length} hike${l.ids.length===1?'':'s'}</small></div><div style="display:flex;gap:6px"><button class="btn ghost sm" data-share>share</button><button class="btn ghost sm" data-del>delete</button></div></div><div class="rowlist" style="margin-top:10px"></div>`;
+      const rl=wrap.querySelector('.rowlist');l.ids.map(id=>OPTIONS.find(o=>o.id===id)).filter(Boolean).forEach(o=>rl.appendChild(appRow(o)));
+      wrap.querySelector('[data-del]').addEventListener('click',()=>{if(!confirm('Delete “'+l.name+'”?'))return;LISTS.splice(LISTS.indexOf(l),1);saveLists();renderSaved();});
+      wrap.querySelector('[data-share]').addEventListener('click',()=>{const t=l.name+' — Far List\n'+l.ids.map(id=>{const o=OPTIONS.find(x=>x.id===id);return o?`• ${o.name} — ${fd(o.dist)}, +${fe(o.gain)} ${location.origin+location.pathname}#${o.id}`:''}).join('\n');if(NATIVE)nat({cmd:'share',text:t});else if(navigator.share)navigator.share({text:t}).catch(()=>{});else copy(t,'List copied');});
+      box.appendChild(wrap);});}
+  const _renderSaved=renderSaved;renderSaved=function(){_renderSaved();const ls=SUB==='lists';$('listsPane').style.display=ls?'':'none';if(ls){$('savedList').style.display='none';$('savedEmpty').style.display='none';$('hikedList').style.display='none';$('hikedEmpty').style.display='none';renderLists();}saveLists();};
+  /* home */
+  function hcardHTML(o,extra){const d=difficulty(o);const ph=photoOf(o);
+    return`<div class="hcard" data-open="${o.id}"><div class="hph${ph?'':' pf'}" data-photo="${o.id}">${ph?`<img src="${ph.u}" alt="" loading="lazy">`:profSVG(o,210,158)}<span class="stamp ${d}">${DIFFL[d]}</span>${favHTML(o.id)}</div>
+      <div class="hb"><b>${esc(o.name)}</b><span>${esc(o.wild||o.loc||o.region)}</span><div class="hm">${starsSVG(ratingOf(o),9)}<b>${fdv(o.dist)}</b> ${fdu()} · <b>${fev(o.gain)}</b> ${feu()}${extra?' · '+extra:''}</div></div></div>`;}
+  function hrow(title,sub,items,extraFn,moreQ){if(!items.length)return'';return`<div class="hrow"><div class="hrh"><div><h3>${title}</h3>${sub?`<small>${sub}</small>`:''}</div>${moreQ?`<button data-hq="${esc(moreQ)}">See all →</button>`:''}</div><div class="hscroll">${items.map(o=>hcardHTML(o,extraFn?extraFn(o):'')).join('')}</div></div>`;}
+  function renderHome(){const h=new Date().getHours();$('hGreet').textContent=(h<5?'Late night':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(SET.name?', '+SET.name:'');
+    const wd=new Date().getDay();$('hTitle').textContent=wd>=4||wd===0?'Where to, this weekend?':'Where to next?';$('hInitial').textContent=(SET.name||'A').slice(0,1).toUpperCase();$('hBuild').textContent=BUILD;
+    $('hQuick').innerHTML=[['Near me','near me'],['Lakes','lakes'],['Summits','summits'],['No permit','no permit'],['Easy','easy'],['Hot springs','hot spring'],['Coast','coast'],['Glaciers','glacier']].map(([l,q])=>`<button class="chip" data-hq="${q}">${l}</button>`).join('');
+    const near=OPTIONS.slice().sort((a,b)=>awayMi(a)-awayMi(b)).slice(0,12);const top=OPTIONS.slice().sort(SORTS.top);
+    const last=LS.get('fl.last',null);const lastO=last&&OPTIONS.find(o=>o.id===last);
+    $('hCarousels').innerHTML=[
+      lastO?hrow('Pick up where you left off','',[lastO]):'',
+      hrow('Near '+(SET.home.name||'home'),'closest trailheads to your home base',near,o=>Math.round(awayMi(o))+' '+fdu()+' away','near me'),
+      hrow('Top rated','scenery × effort × access, plus your reviews',top.slice(0,12),null,''),
+      hrow('Alpine lakes','camps by water above 4,500 ft',top.filter(o=>o.cat==='lake'&&o.ele>=4500).slice(0,12),null,'alpine lake over 4500 ft'),
+      hrow('Summits to sleep on','',top.filter(o=>o.cat==='summit').slice(0,12),null,'summits'),
+      hrow('No permit, big views','walk-up overnights rated 4.5+',top.filter(o=>o.cls==='go'&&ratingOf(o)>=4.5).slice(0,12),null,'no permit'),
+      hrow('Easy overnights','under 6 mi and 1,500 ft',top.filter(o=>difficulty(o)==='easy').slice(0,12),null,'easy'),
+      hrow('Hot springs & coast','',top.filter(o=>o.cat==='hot'||o.cat==='coast'||o.region==='Olympic Coast').slice(0,12),null,'hot spring coast'),
+      hrow('Biggest climbs','',OPTIONS.slice().sort((a,b)=>b.gain-a.gain).slice(0,12),null,'over 5000 ft'),
+      hrow('Glacier camps','',top.filter(o=>o.cat==='glacier').slice(0,12),null,'glacier')].join('');
+    /* conditions at home base */
+    const hb={id:'home',lat:SET.home.lat,lng:SET.home.lng};$('hCond').innerHTML=`<div class="tile"><h4>Air at ${esc(SET.home.name||'home')}</h4><div class="big tnum" id="hAQ">…</div><div class="sub" id="hAQs">US AQI now</div></div><div class="tile"><h4>NWS alerts near home</h4><div class="big tnum" id="hAL" style="font-size:18px">…</div><div class="sub" id="hALs"></div></div>`;
+    ensureAQ(hb).then(a=>{const e=$('hAQ');if(!e)return;if(!a){e.textContent='—';return;}e.innerHTML=`<span class="aqd ${a.cls}" style="display:inline-block;margin-right:8px"></span>${a.aqi}`;$('hAQs').textContent=a.label+' · PM2.5 '+(a.pm!=null?a.pm.toFixed(0):'—');});
+    ensureAlerts(hb).then(al=>{const e=$('hAL');if(!e)return;if(al===null){e.textContent='—';return;}e.textContent=al.length?al[0].event:'None active';$('hALs').textContent=al.length>1?'+'+(al.length-1)+' more':al.length?'tap a hike for detail':'';});
+    $('screen-home').querySelectorAll('[data-hq]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();sq.value=b.dataset.hq;gq.value=sq.value;go('search');sPage=1;renderSearch();}));
+    $('screen-home').querySelectorAll('[data-open]').forEach(c=>c.addEventListener('click',e=>{if(e.target.closest('.fav'))return;openHike(c.dataset.open);}));}
+  /* navigate mode */
+  function routeCum(rec){if(rec._cum)return rec;const c=[0],g=[0];for(let i=1;i<rec.pts.length;i++){c.push(c[i-1]+havMi({lat:rec.pts[i-1][1],lng:rec.pts[i-1][0]},{lat:rec.pts[i][1],lng:rec.pts[i][0]}));}
+    const sg=new Array(rec.pts.length).fill(0);for(let i=rec.pts.length-2;i>=0;i--){sg[i]=sg[i+1]+Math.max(0,rec.pts[i+1][2]-rec.pts[i][2]);}rec._cum=c;rec._sg=sg;rec._total=c[c.length-1];return rec;}
+  function navUpdate(lat,lng){const o=TRK.hike,rec=o&&ROUTES[o.id];const nm=$('navmod');if(!rec||!TRK.on){nm.style.display='none';return;}
+    routeCum(rec);let bi=0,bd=1e18;for(let i=0;i<rec.pts.length;i++){const d=havMi({lat,lng},{lat:rec.pts[i][1],lng:rec.pts[i][0]});if(d<bd){bd=d;bi=i;}}
+    const left=rec._total-rec._cum[bi],pct=rec._cum[bi]/rec._total;const gainLeft=rec._sg[bi]*3.28084;
+    const mi=TRK.dist/1609.34;const paceMin=mi>.1&&TRK.moving>60?(TRK.moving/60)/mi:null;const etaMin=paceMin?left*paceMin+gainLeft/1000*10:left/2.2*60+gainLeft/1500*60;
+    nm.style.display='';$('nvLeft').textContent=fd(left);$('nvGain').textContent='+'+fe(gainLeft);$('nvEta').textContent=fmtMins(etaMin);$('nvPct').textContent=Math.round(pct*100)+'%';$('nvBar').style.width=Math.round(pct*100)+'%';
+    const dest=o.name.split('—').pop().trim();$('nvNext').textContent=left<0.05?'You are there. Sleep high.':`${fd(left)} to ${dest}${rec.pts[bi][2]<rec.max_m-30?' · crest at '+fe(rec.max_m*3.28084):''}`;}
+  const _onFix=onFix;onFix=function(lat,lng,alt,acc,t){_onFix(lat,lng,alt,acc,t);try{navUpdate(lat,lng);}catch(e){}};
+  const _trkFinish=trkFinish;trkFinish=function(){_trkFinish();$('navmod').style.display='none';};
+  $('tStart').removeEventListener('click',()=>{});
+  /* offline tiles */
+  async function saveOffline(o){const box=document.querySelector(`[data-offl="${o.id}"]`);if(!box)return;const bar=box.querySelector('.pbar i'),txt=box.querySelector('span'),btn=box.querySelector('button');
+    btn.disabled=true;await ensureRoutes();const urls=offlineUrls(o);let done=0,fail=0;txt.textContent=`Saving ${urls.length} tiles…`;
+    const worker=async()=>{while(urls.length){const u=urls.shift();try{const r=await fetch(u,{mode:'cors',cache:'force-cache'});if(!r.ok)fail++;}catch(e){fail++;}done++;bar.style.width=Math.round(done/(done+urls.length)*100)+'%';}};
+    await Promise.all([worker(),worker(),worker(),worker()]);OFFL[o.id]={d:Date.now(),n:done-fail};LS.set('fl.offline',OFFL);btn.disabled=false;btn.textContent='Refresh';
+    txt.textContent=`Saved ${done-fail} tiles${fail?` (${fail} unavailable)`:''}. Map, terrain and imagery for this hike are on this device.`;toast('Offline map saved');}
+  /* boot defaults */
+  saveLists();
 
 }
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
