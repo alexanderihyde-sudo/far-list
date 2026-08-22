@@ -136,7 +136,7 @@ a{color:inherit}
 #menu .mfoot{display:flex;flex-wrap:wrap;gap:14px 28px;font-size:11.5px;color:var(--cream3);border-top:1px solid var(--line2);padding-top:16px}
 #menu .mfoot b{color:var(--cream2)}
 /* ── welcome (Lando-scale kinetic type) ── */
-#welcome{position:fixed;inset:0;z-index:70;background:var(--pine);display:flex;flex-direction:column;overflow:hidden;
+#welcome{position:fixed;inset:0;z-index:70;background:var(--pine);display:flex;flex-direction:column;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   transition:opacity .6s var(--ease),transform .8s var(--ease)}
 #welcome.off{opacity:0;transform:scale(1.03);pointer-events:none}
 #welcome .topo{position:absolute;inset:-20%;opacity:.16;
@@ -481,6 +481,20 @@ a.gmap svg{width:13px;height:13px;stroke:var(--ink3);fill:none;stroke-width:1.8;
   .screen{inset:calc(var(--nav) + env(safe-area-inset-top)) 0 calc(var(--tab) + env(safe-area-inset-bottom)) 0;padding:18px 14px 40px}
   .shead h2{font-size:34px}
   #menu{padding-top:calc(14px + env(safe-area-inset-top))}
+  /* welcome on a phone: everything, CTA included, inside the first screen — and scrollable if it isn't */
+  #welcome{min-height:100dvh}
+  #welcome .topo{position:fixed}
+  #welcome .wtop{padding:calc(14px + env(safe-area-inset-top)) 18px 6px}
+  #welcome .wmid{justify-content:flex-start;padding:6px 18px 0}
+  #welcome h1{font-size:clamp(46px,14.5vw,70px);line-height:.92}
+  #welcome .lede{margin-top:14px;font-size:15px;line-height:1.45}
+  #welcome .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+  #welcome .stat{min-width:0;padding:10px 12px;border-radius:13px}
+  #welcome .stat b{font-size:22px}
+  #welcome .stat span{font-size:9px;letter-spacing:.12em}
+  #welcome .cta{margin-top:16px;flex-direction:column}
+  #welcome .cta .btn{height:50px;width:100%}
+  #welcome .wfoot{padding:14px 18px calc(14px + env(safe-area-inset-bottom));flex-direction:column;align-items:flex-start;gap:6px;font-size:10px}
   #mtop{display:flex;position:fixed;z-index:12;top:calc(var(--nav) + env(safe-area-inset-top));left:0;right:0;padding:10px 12px 14px;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;
     background:linear-gradient(180deg,rgba(12,21,16,.96) 40%,rgba(12,21,16,0));pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
   #mtop>*{pointer-events:auto}
@@ -2217,7 +2231,7 @@ function r3dMount(container){
     place();renderer.render(scene,cam);})();
 }
 /* ═══════════════════ app data layer (module scope) ═══════════════════ */
-const BUILD='b3.0821.1710';
+const BUILD='b3.0821.1809';
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const FAVS=new Set(LS.get('fl.favs',LS.get('farlist-favs',[])));
 const HIKED=LS.get('fl.hiked',[]);

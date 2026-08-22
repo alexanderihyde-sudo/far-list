@@ -1,6 +1,6 @@
 /* Far List service worker — shell precache + sensible runtime caching.
    Live weather is always network-first so numbers stay honest. */
-const VERSION = 'far-list-beta-202608211710';
+const VERSION = 'far-list-beta-202608211821';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
                './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
