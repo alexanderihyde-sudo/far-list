@@ -1,6 +1,6 @@
 /* Far List service worker — shell precache + sensible runtime caching.
    Live weather is always network-first so numbers stay honest. */
-const VERSION = 'far-list-beta-202608211937';
+const VERSION = 'far-list-beta-202608212334';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
                './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // static heavyweights: cache first (terrain, photos, fonts, libs, tiles)
-  if (url.pathname.includes('/dem/') || url.pathname.endsWith('/routes.json') || url.pathname.includes('/far-list/dem/') ||
+  if (url.pathname.includes('/dem/') || url.pathname.endsWith('/routes.json') || url.pathname.includes('gazetteer') || url.pathname.includes('/far-list/dem/') ||
       /googleusercontent|wikimedia|gstatic|cdnjs|openfreemap|arcgisonline/.test(url.host)) {
     e.respondWith(caches.match(e.request).then(hit => hit ||
       fetch(e.request).then(r => {

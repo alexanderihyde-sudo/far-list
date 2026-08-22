@@ -183,10 +183,11 @@ a{color:inherit}
 #maptip{position:fixed;z-index:60;pointer-events:none;background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 12px;
   font-size:11.5px;line-height:1.45;box-shadow:var(--sh2);opacity:0;transition:opacity .15s;max-width:250px}
 #maptip b{font-family:var(--display);font-weight:600;font-size:13px}
-#maploader{position:fixed;z-index:8;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 14px;
+#maploader{position:fixed;z-index:8;bottom:20px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 40px);display:flex;align-items:center;gap:8px;padding:7px 14px;
   border-radius:999px;background:var(--moss);border:1px solid var(--line);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cream3);
   transition:opacity .5s;pointer-events:none;font-weight:700}
 @media (min-width:921px){#maploader{left:calc(50% + var(--rail)/2)}}
+@media (min-width:921px) and (max-width:1500px){#maploader{bottom:72px}}
 #maploader span{width:6px;height:6px;border-radius:50%;background:var(--lichen);box-shadow:0 0 8px var(--lichen);animation:blink 1.6s infinite}
 #maploader.off{opacity:0}
 /* layer control */
@@ -660,6 +661,74 @@ body[data-tab="home"] .msearch{visibility:hidden}
 }
 #layers button .sw{flex:none}
 
+/* ═══ search v2 ═══ */
+.swrap,.gwrap{position:relative}
+.gwrap{flex:1;max-width:560px}
+.sac{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:var(--paper);color:var(--ink);border-radius:14px;box-shadow:var(--sh3);overflow:hidden;display:none}
+.sac.open{display:block}
+.sac button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 14px;border-bottom:1px solid var(--pline2);font-size:13.5px;font-weight:600;color:var(--ink)}
+.sac button:last-child{border-bottom:none}
+.sac button.on,.sac button:hover{background:var(--paper2)}
+.sac button i{width:26px;height:26px;border-radius:8px;background:var(--paper2);display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}
+.sac button b{font-family:var(--display);font-weight:600;font-size:15px;display:block;line-height:1.15}
+.sac button b mark{background:none;color:var(--clay);font-weight:700}
+.sac button small{display:block;color:var(--ink3);font-size:11px;font-weight:600;margin-top:2px}
+.sac .sach{padding:8px 14px 4px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);font-weight:800}
+.sbox .mic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--cream3);border:1.5px solid var(--line)}
+.sbox .mic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.sbox .mic.on{color:var(--clay);border-color:var(--clay);animation:blink 1s infinite}
+.snote{margin-top:10px;font-size:13px;color:var(--cream2);line-height:1.5}
+.snote b{color:var(--cream)}.snote button{color:var(--lichen2);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.facets{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.facets .chip{height:28px;font-size:11.5px}
+.facets .fh{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream3);font-weight:800;align-self:center;margin-right:2px}
+.kp{margin-top:16px;background:var(--paper);color:var(--ink);border-radius:18px;overflow:hidden;display:grid;grid-template-columns:minmax(200px,36%) 1fr;box-shadow:var(--sh3);cursor:pointer}
+.kp .kph{position:relative;min-height:200px;background:var(--moss)}
+.kp .kph img,.kp .kph .pfsvg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kp .kpb{padding:16px 18px}
+.kp .kpb .eyebrow{color:var(--ink3)}
+.kp .kpb h3{font-family:var(--display);font-size:28px;font-weight:600;letter-spacing:-.025em;line-height:1.05;margin-top:4px}
+.kp .kpb .kpm{font-size:12px;color:var(--ink3);font-weight:700;margin-top:6px}
+.kp .kpstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.kp .kpstats div{background:var(--paper2);border-radius:10px;padding:8px 10px;min-width:0}
+.kp .kpstats label{display:block;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);font-weight:800}
+.kp .kpstats b{font-family:var(--mono);font-size:15px;font-weight:600;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp .kpcond{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--ink2);font-weight:600}
+.kp .kpcond span{background:var(--paper2);border-radius:999px;padding:4px 10px;display:inline-flex;align-items:center;gap:6px}
+.kp .acts{margin-top:12px}
+.approw .t b mark,.hl mark{background:rgba(233,169,74,.35);color:inherit;border-radius:3px;padding:0 1px}
+.approw .why{display:block;font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:3px}
+@media (max-width:700px){.kp{grid-template-columns:1fr}.kp .kph{min-height:160px}.kp .kpstats{grid-template-columns:repeat(2,1fr)}}
+.gaz{margin-top:14px;background:var(--moss);border:1px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.gaz .fh{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream3);font-weight:800;padding:6px 10px 8px}
+.gaz .gz{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:10px;color:var(--cream)}
+.gaz .gz:hover{background:var(--moss2)}
+.gaz .gz i{width:28px;height:28px;border-radius:8px;background:var(--pine2);display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}
+.gaz .gz span{flex:1;min-width:0}.gaz .gz b{font-family:var(--display);font-weight:600;font-size:15px;display:block;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gaz .gz small{display:block;font-size:11px;color:var(--cream3);font-weight:600;margin-top:2px}
+.gaz .gz em{font-style:normal;font-size:11px;font-weight:800;color:var(--lichen2);flex:none}
+
+#searchArea{position:fixed;z-index:11;top:calc(26px + var(--nav) + 14px);left:calc(50% + var(--rail)/2);transform:translate(-50%,-12px);display:none;align-items:center;gap:8px;
+  height:40px;padding:0 16px;border-radius:999px;background:var(--paper);color:var(--ink);font-weight:800;font-size:13px;box-shadow:var(--sh3);opacity:0;transition:opacity .25s,transform .3s var(--ease)}
+#searchArea svg{width:15px;height:15px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round}
+#searchArea.on{display:flex;opacity:1;transform:translate(-50%,0)}
+#searchArea.busy{opacity:.6;pointer-events:none}
+body.flying #searchArea,body:not([data-tab="explore"]) #searchArea{display:none!important}
+@media (max-width:920px){#searchArea{left:50%;top:auto;bottom:calc(var(--tab) + 232px + env(safe-area-inset-bottom))}}
+.areabar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 20px 8px;padding:9px 12px;border-radius:12px;background:var(--moss2);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--cream2)}
+.areabar b{color:var(--cream)}
+.areabar button{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--lichen2);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:920px){.areabar{margin:0 14px 8px}}
+
+.approw .t .mt .rt{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ink)}
+.approw .t .mt .rev{font-size:10.5px;color:var(--ink3);font-weight:700}
+.approw{grid-template-columns:72px 1fr auto}
+.approw img,.approw-pf{width:72px;height:72px}
+.gaz .gz .gzr{display:flex;align-items:center;gap:5px;color:var(--cream2);margin-top:3px;font-weight:700}
+.gaz .gz .gzr .rt{font-family:var(--mono);color:var(--cream)}
+.gaz .gz .gzd{color:var(--cream3);margin-top:3px;line-height:1.45;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gaz .gz{align-items:flex-start}.gaz .gz i{margin-top:2px}.gaz .gz em{margin-top:4px}
+
 </style>
 </head>
 <body data-tab="explore">
@@ -696,8 +765,8 @@ body[data-tab="home"] .msearch{visibility:hidden}
 <div id="ticker" aria-hidden="true"><div class="tk" id="tk"></div></div>
 <header id="nav">
   <button class="brand" id="brandBtn" aria-label="Far List home"><span class="box">FAR LIST</span><span class="sub">Washington, measured</span></button>
-  <label id="gsearch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg>
-    <input id="gq" type="search" placeholder="Search 1,855 overnights — try “lakes under 10 mi no permit”" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+  <div class="gwrap"><label id="gsearch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg>
+    <input id="gq" type="search" placeholder="Search 1,855 overnights — try “lakes under 10 mi no permit”" autocomplete="off" spellcheck="false"><kbd>/</kbd></label><div class="sac" id="gac" role="listbox"></div></div>
   <nav class="navlinks" aria-label="Sections">
     <button data-go="home" class="on"><span class="l">Home</span></button>
     <button data-go="explore"><span class="l">Explore</span></button>
@@ -752,6 +821,7 @@ body[data-tab="home"] .msearch{visibility:hidden}
   <button id="lySat"><span class="sw sat"></span>Satellite</button>
   <button id="ly3d"><span class="sw ter"></span>3D terrain</button>
 </div>
+<button id="searchArea" aria-live="polite"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg><span>Search this area</span></button>
 <div id="flypill" role="status"><span class="fdot"></span><b></b><span class="fmeta tnum"></span><button class="fdive">◎ lake</button><button class="fx" aria-label="Exit 3D view">✕</button></div>
 <div id="flyhud" aria-hidden="true">
   <div class="fmod" id="fm-wx"><label>Weather</label><div class="fv tnum">—</div><div class="fs"></div></div>
@@ -772,12 +842,16 @@ body[data-tab="home"] .msearch{visibility:hidden}
 
 <section class="screen" id="screen-search" aria-label="Search"><div class="inner">
   <div class="shead"><div><h2>Search</h2><p>Type like you'd say it. Numbers, kinds and places are understood: <b>“lakes under 8 mi near me”</b>, <b>“hard summit north cascades”</b>, <b>“no permit hot spring”</b>.</p></div></div>
-  <label class="sbox" id="sboxEl"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg>
-    <input id="sq" type="search" placeholder="Where to?" autocomplete="off" spellcheck="false"><button class="clr" id="sclr" aria-label="Clear">✕</button></label>
+  <div class="swrap"><label class="sbox" id="sboxEl"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg>
+    <input id="sq" type="search" placeholder="Where to?" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="search"><button class="mic" id="smic" aria-label="Voice search" style="display:none"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="clr" id="sclr" aria-label="Clear">✕</button></label>
+    <div class="sac" id="sac" role="listbox"></div></div>
   <div class="parsed" id="parsed"></div>
+  <div class="snote" id="snote"></div>
   <div class="sugg" id="sugg"></div>
-  <div class="sres"><span class="cnt"><b id="scount">0</b> results</span><div class="sortsel"><select id="ssort" aria-label="Sort results">
-    <option value="rel">Best match</option><option value="top">Top rated</option><option value="near">Closest</option><option value="short">Shortest</option><option value="climb">Most climb</option></select></div></div>
+  <div id="skp"></div>
+  <div class="sres"><span class="cnt"><b id="scount">0</b> results <span id="stime" class="mono" style="opacity:.55"></span></span><div class="sortsel"><select id="ssort" aria-label="Sort results">
+    <option value="rel">Best match</option><option value="top">Top rated</option><option value="near">Closest</option><option value="short">Shortest</option><option value="long">Longest</option><option value="climb">Most climb</option><option value="ele">Highest</option></select></div></div>
+  <div class="facets" id="sfacets"></div>
   <div id="sresults" class="rowlist" style="margin-top:12px"></div>
   <div style="display:flex;justify-content:center;margin-top:14px"><button class="btn ghost" id="smore" style="display:none">Show more</button></div>
 </div></section>
@@ -2349,7 +2423,16 @@ function r3dMount(container){
 }
 const ASSET_BASE='https://alexanderihyde-sudo.github.io/far-list/';
 /* ═══════════════════ app data layer (module scope) ═══════════════════ */
-const BUILD='b3.0821.1940';
+const BUILD='b3.0821.2334';
+var KINDWORDS={lake:['lake','lakes','tarn','tarns','swim','swimming','water','pond','swimmable'],summit:['summit','summits','peak','peaks','mountain','mountains','mt','mtn','lookout','lookouts','top','views','view','sunrise'],
+  pass:['pass','passes','saddle','gap','col','divide','ridge','ridges','katwalk'],glacier:['glacier','glaciers','ice','snowfield','icefield'],coast:['coast','coastal','beach','beaches','shore','ocean','point','tidepool','tidepools','sea'],
+  falls:['falls','waterfall','waterfalls','cascade','cascades'],hot:['hot','spring','springs','hotspring','hotsprings','soak','soaking'],camp:['camp','camps','campsite','campsites','camping','basin','basins','meadow','meadows','valley','valleys','park','flat','flats']};
+var WORD2KIND={};Object.entries(KINDWORDS).forEach(([k,ws])=>ws.forEach(w=>WORD2KIND[w]=k));
+var ALIAS={mt:'mount',mtn:'mountain',mts:'mountains',st:'saint',lk:'lake',lks:'lakes',pk:'peak',cr:'creek',crk:'creek',tr:'trail',rd:'road',np:'national park',nf:'national forest',wa:'washington',
+  rainer:'rainier',ranier:'rainier',olympics:'olympic',cascade:'cascades',enchantment:'enchantments',hotsprings:'hot springs',hotspring:'hot spring',wildernes:'wilderness',glaciers:'glacier'};
+var STOP=new Set(['the','a','an','and','or','of','in','to','with','for','me','my','i','hike','hikes','hiking','trail','trails','overnight','overnights','backpack','backpacking','trip','trips','washington','state','go','get','find','show','some','any','that','is','are','what','where','which','whats','wheres','good','nice','great','please','can','you']);
+const STEM=w=>{if(w.length>4&&w.endsWith('ies'))return w.slice(0,-3)+'y';if(w.length>3&&w.endsWith('es')&&!/[aeiou]es$/.test(w))return w.slice(0,-2);if(w.length>3&&w.endsWith('s')&&!w.endsWith('ss'))return w.slice(0,-1);return w;};
+function normTok(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[’'`]/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean).flatMap(w=>(ALIAS[w]||w).split(' '));}
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const FAVS=new Set(LS.get('fl.favs',LS.get('farlist-favs',[])));
 const HIKED=LS.get('fl.hiked',[]);
@@ -2475,71 +2558,170 @@ function detailHTML(o){
     ${reviewsHTML(o)}
     <a class="gmap" href="https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
       <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.7-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.3 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.2"/></svg>Directions in Google Maps ↗</a></div>`;}
-/* ═══ search engine: tokens, trigram fuzz, natural-language filters ═══ */
-const KINDWORDS={lake:['lake','lakes','tarn','tarns','swim','swimming','water'],summit:['summit','summits','peak','peaks','mountain','mountains','mt','lookout','top'],
-  pass:['pass','passes','saddle','gap','col','divide'],glacier:['glacier','glaciers','ice','snowfield'],coast:['coast','coastal','beach','beaches','shore','ocean','point'],
-  falls:['falls','waterfall','waterfalls','cascade'],hot:['hot','spring','springs','hotspring','hotsprings','soak'],camp:['camp','camps','campsite','camping','basin','meadow','meadows','valley','park']};
-const WORD2KIND={};Object.entries(KINDWORDS).forEach(([k,ws])=>ws.forEach(w=>WORD2KIND[w]=k));
-const STOP=new Set(['the','a','an','and','or','of','in','to','with','for','near','me','hike','hikes','trail','trails','overnight','overnights','backpacking','trip','trips','wa','washington','mi','miles','mile','ft','feet','under','over','less','more','than','up','below','above','at','least','max','min']);
-function normTok(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean);}
-function tri(s){s='  '+s+' ';const o=[];for(let i=0;i<s.length-2;i++)o.push(s.slice(i,i+3));return o;}
-const TRI=new Map();const NAMES=[];
-function buildIndex(){OPTIONS.forEach(o=>{o._nm=normTok(o.name);o._hay=new Set([...o._nm,...normTok(o.loc||''),...normTok(o.region),...normTok(o.wild||''),...(KINDWORDS[o.cat]||[]),o.cls==='go'?'walkup':'permit',difficulty(o)]);
-    o._nm.forEach(w=>{if(w.length<3)return;if(!NAMES.includes(w))NAMES.push(w);});});
-  NAMES.forEach((w,i)=>tri(w).forEach(t=>{if(!TRI.has(t))TRI.set(t,[]);TRI.get(t).push(i);}));}
-function fuzzy(w){if(w.length<4)return null;const c=new Map();tri(w).forEach(t=>(TRI.get(t)||[]).forEach(i=>c.set(i,(c.get(i)||0)+1)));
-  let best=null,bs=0;c.forEach((n,i)=>{const cand=NAMES[i],s=n/Math.max(tri(w).length,tri(cand).length);if(s>bs){bs=s;best=cand;}});
-  return bs>=.5&&best!==w?best:null;}
-function parseQuery(q){const f={maxMi:null,minMi:null,maxFt:null,minFt:null,diff:null,kinds:[],cls:null,regions:[],near:false,wild:false,photo:false,route:false,terms:[],chips:[],fuzz:[]};
-  let s=' '+String(q||'').toLowerCase()+' ';
+/* ═══════════════════════════════════════════════════════════════════════════
+   SEARCH ENGINE v2 — "as good as Google" for 1,799 overnights
+   · inverted index, field weights, IDF, phrase + prefix + fuzzy (Damerau–Levenshtein) matching
+   · query understanding: kinds, places (towns / ranges / wilderness / aliases) with radius,
+     drive time, numeric ranges, difficulty, permit, negation (-word / "not"), comparatives
+     (highest / longest / hardest / closest / best), wilderness, photo, 3D
+   · spell correction with "showing results for…", zero-result relaxation, facets,
+     autocomplete, knowledge panel when one answer dominates
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* gazetteer: towns + ranges + parks + popular areas (center, radius mi) — lets "near leavenworth" and "enchantments" work */
+var PLACES=[['seattle',47.6062,-122.3321,60],['tacoma',47.2529,-122.4443,60],['bellevue',47.6101,-122.2015,60],['everett',47.979,-122.2021,50],['olympia',47.0379,-122.9007,60],['spokane',47.6588,-117.426,80],
+  ['bellingham',48.7519,-122.4787,50],['yakima',46.6021,-120.5059,60],['wenatchee',47.4235,-120.3103,45],['leavenworth',47.5962,-120.6615,30],['port angeles',48.1181,-123.4307,40],['portland',45.5152,-122.6784,70],['vancouver',45.6387,-122.6615,70],
+  ['issaquah',47.5301,-122.0326,45],['north bend',47.4954,-121.7868,30],['snoqualmie pass',47.4243,-121.4133,25],['stevens pass',47.7448,-121.0891,25],['chinook pass',46.8718,-121.5165,25],['white pass',46.6376,-121.3906,25],['cayuse pass',46.8689,-121.5359,25],
+  ['darrington',48.2554,-121.6015,30],['granite falls',48.0837,-121.9687,30],['index',47.8207,-121.5548,25],['skykomish',47.7107,-121.3593,25],['packwood',46.6104,-121.6711,30],['randle',46.5318,-122.0095,30],['winthrop',48.4777,-120.1868,40],['mazama',48.5921,-120.4031,35],['twisp',48.3632,-120.1212,40],
+  ['stehekin',48.3107,-120.6567,30],['chelan',47.8407,-120.0162,40],['entiat',47.6757,-120.2106,35],['ellensburg',46.9965,-120.5478,45],['cle elum',47.1954,-120.9395,35],['roslyn',47.2232,-120.9937,30],['enumclaw',47.2043,-121.9913,35],['ashford',46.7576,-122.0318,30],['eatonville',46.8673,-122.2665,35],
+  ['forks',47.9504,-124.3854,40],['quilcene',47.8237,-122.8782,30],['brinnon',47.6798,-122.9121,30],['hoodsport',47.4065,-123.1415,30],['sequim',48.0795,-123.1022,35],['hood river',45.7054,-121.5215,40],['trout lake',45.9979,-121.5279,30],['mount vernon',48.4212,-122.3341,40],['concrete',48.5387,-121.7498,30],['marblemount',48.5343,-121.4414,30],['newhalem',48.6715,-121.2476,25],
+  ['rainier',46.8523,-121.7603,28],['mount rainier',46.8523,-121.7603,28],['baker',48.7767,-121.8144,25],['mount baker',48.7767,-121.8144,25],['glacier peak',48.1125,-121.1135,25],['mount adams',46.2024,-121.4906,22],['adams',46.2024,-121.4906,22],['st helens',46.1914,-122.1956,22],['saint helens',46.1914,-122.1956,22],['mount saint helens',46.1914,-122.1956,22],
+  ['goat rocks',46.5058,-121.4273,18],['enchantments',47.48,-120.82,10],['the enchantments',47.48,-120.82,10],['teanaway',47.43,-120.93,15],['mountain loop',48.07,-121.49,22],['hurricane ridge',47.9692,-123.4981,18],['hoh',47.86,-123.93,22],['quinault',47.47,-123.85,25],['sol duc',47.95,-123.83,18],['elwha',47.99,-123.59,18],['staircase',47.515,-123.33,15],['dosewallips',47.74,-123.15,15],
+  ['olympic coast',47.9,-124.65,30],['olympic peninsula',47.8,-123.6,70],['olympics',47.8,-123.6,70],['olympic',47.8,-123.6,70],['north cascades',48.7,-121.2,60],['central cascades',47.6,-121.2,45],['south cascades',46.3,-121.7,55],['alpine lakes',47.55,-121.15,30],['pasayten',48.85,-120.4,45],['sawtooth',48.3,-120.5,30],['methow',48.5,-120.2,45],['columbia gorge',45.65,-121.9,40],['blue mountains',46.1,-117.7,45],['selkirks',48.8,-117.2,45],['kettle range',48.6,-118.5,45]];
+var REGIONV=[];
+function buildRegionVocab(){const m=new Map();OPTIONS.forEach(o=>{m.set(o.region.toLowerCase(),['region',o.region]);if(o.wild)m.set(o.wild.toLowerCase(),['wild',o.wild]);});
+  REGIONV=[...m.entries()].map(([key,[kind,lab]])=>[lab,normTok(key).join(' '),kind]).filter(x=>x[1].length>3).sort((a,b)=>b[1].length-a[1].length);}
+/* ── index ── */
+var IDX={post:new Map(),vocab:[],df:new Map(),N:0};
+var FIELDW={name:8,dest:5,wild:3,region:3,loc:2,kind:2,tag:1};
+function buildIndex(){IDX.post.clear();IDX.df.clear();IDX.N=OPTIONS.length;
+  OPTIONS.forEach((o,i)=>{o._i=i;o._nm=normTok(o.name);const dest=o.name.includes('—')?normTok(o.name.split('—').pop()):[];
+    const fields={name:o._nm,dest,wild:normTok(o.wild||''),region:normTok(o.region),loc:normTok(o.loc||''),kind:KINDWORDS[o.cat]||[],tag:[o.cls==='go'?'walkup':'permit',difficulty(o),o.wilderness||/Wilderness/.test(o.wild||'')?'wilderness':'',o.img?'photo':'',ROUTES[o.id]?'3d':''].filter(Boolean)};
+    o._hay=new Set();const seen=new Set();
+    Object.entries(fields).forEach(([f,ws])=>ws.forEach(w=>{const t=STEM(w);o._hay.add(t);o._hay.add(w);
+      [t,w].forEach(k=>{let m=IDX.post.get(k);if(!m){m=new Map();IDX.post.set(k,m);}m.set(i,Math.max(m.get(i)||0,FIELDW[f]));if(!seen.has(k)){seen.add(k);IDX.df.set(k,(IDX.df.get(k)||0)+1);}});}));});
+  IDX.vocab=[...IDX.post.keys()].filter(w=>w.length>=3);}
+const idf=t=>Math.log(1+IDX.N/((IDX.df.get(t)||0)+0.5));
+function dlev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;const m=a.length,n=b.length;let prev=Array.from({length:n+1},(_,j)=>j),cur=new Array(n+1),prev2=null;
+  for(let i=1;i<=m;i++){cur[0]=i;let rowMin=i;for(let j=1;j<=n;j++){const cost=a[i-1]===b[j-1]?0:1;let v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,prev2[j-2]+1);cur[j]=v;if(v<rowMin)rowMin=v;}
+    if(rowMin>max)return max+1;prev2=prev;prev=cur;cur=new Array(n+1);}return prev[n];}
+var PREFIXOK=new Set();
+function isPrefix(w){if(w.length<3)return false;if(PREFIXOK.has(w))return true;
+  for(const v of IDX.vocab){if(v.length>w.length&&v.startsWith(w)){PREFIXOK.add(w);return true;}}return false;}
+function correct(w){if(IDX.post.has(w)||IDX.post.has(STEM(w))||w.length<3)return null;
+  if(isPrefix(w))return null;                       /* a prefix of a real name is not a typo */const max=w.length<=4?1:w.length<=7?2:3;let best=null,bs=1e9;
+  for(const v of IDX.vocab){if(v[0]!==w[0]&&v[1]!==w[1]&&Math.abs(v.length-w.length)>1)continue;const d=dlev(w,v,max);if(d>max)continue;const score=d*10-Math.min(9,(IDX.df.get(v)||0)/40)-(v.startsWith(w.slice(0,2))?1:0);
+    if(score<bs){bs=score;best=v;}}return best;}
+/* ── query understanding ── */
+function parseQuery(q){const f={maxMi:null,minMi:null,maxFt:null,minFt:null,minEle:null,maxEle:null,diff:null,notDiff:[],kinds:[],notKinds:[],cls:null,regions:[],notRegions:[],place:null,radius:null,maxDriveH:null,
+    near:false,wild:false,photo:false,route:false,sort:null,limit:null,terms:[],negTerms:[],chips:[],corrections:[]};
+  let s=' '+String(q||'').toLowerCase().replace(/[’']/g,'')+' ';
+  const held=[];s=s.replace(/(^|\s)-([a-z][a-z0-9]*)/g,(m,sp,w)=>{held.push(w);return sp+' \u0001'+(held.length-1)+' ';});   /* -word exclusions are literal */
   const take=(re,fn)=>{s=s.replace(re,(...m)=>{fn(m);return ' ';});};
-  take(/\b(no|without|free of)\s*permit\b|\bwalk[- ]?ups?\b|\bpermit[- ]free\b/g,()=>{f.cls='go';f.chips.push(['Walk-up','cls']);});
-  take(/\bpermit(?:ed|s)?\b/g,()=>{if(!f.cls){f.cls='permit';f.chips.push(['Permit','cls']);}});
-  take(/\b(?:under|below|less than|up to|max(?:imum)?|<|shorter than)\s*(\d+(?:\.\d+)?)\s*(?:mi|miles?|m)?\b(?!\s*(?:ft|feet))/g,m=>{f.maxMi=+m[1];f.chips.push(['≤ '+m[1]+' mi','maxMi']);});
-  take(/\b(?:under|below|less than|up to|max(?:imum)?|<)\s*(\d[\d,]*)\s*(?:ft|feet|foot|'|of (?:gain|climb))\b/g,m=>{f.maxFt=+m[1].replace(/,/g,'');f.chips.push(['≤ '+(+m[1].replace(/,/g,'')).toLocaleString()+' ft','maxFt']);});
-  take(/\b(?:over|above|more than|at least|min(?:imum)?|>|longer than)\s*(\d+(?:\.\d+)?)\s*(?:mi|miles?)\b/g,m=>{f.minMi=+m[1];f.chips.push(['≥ '+m[1]+' mi','minMi']);});
-  take(/\b(?:over|above|more than|at least|min(?:imum)?|>)\s*(\d[\d,]*)\s*(?:ft|feet|foot|')\b/g,m=>{f.minFt=+m[1].replace(/,/g,'');f.chips.push(['≥ '+(+m[1].replace(/,/g,'')).toLocaleString()+' ft','minFt']);});
-  take(/\b(\d+(?:\.\d+)?)\s*(?:mi|miles?)\b/g,m=>{if(f.maxMi==null){f.maxMi=+m[1];f.chips.push(['≤ '+m[1]+' mi','maxMi']);}});
-  take(/\b(\d[\d,]*)\s*(?:ft|feet)\b/g,m=>{if(f.maxFt==null){f.maxFt=+m[1].replace(/,/g,'');f.chips.push(['≤ '+(+m[1].replace(/,/g,'')).toLocaleString()+' ft','maxFt']);}});
-  take(/\b(easy|easier|mellow|gentle)\b/g,()=>{f.diff='easy';f.chips.push(['Easy','diff']);});
-  take(/\b(moderate|medium)\b/g,()=>{f.diff='moderate';f.chips.push(['Moderate','diff']);});
-  take(/\b(hard|strenuous|difficult|brutal|tough|big)\b/g,()=>{f.diff='hard';f.chips.push(['Hard','diff']);});
-  take(/\b(near(?:by| me)?|close(?:st| to me)?|around me|nearest)\b/g,()=>{f.near=true;f.chips.push(['Near '+(SET.home.name||'home'),'near']);});
+  const num=x=>+String(x).replace(/,/g,'').replace(/k$/,'000');
+  /* comparatives + limits */
+  take(/\b(?:top|best)\s+(\d{1,2})\b/g,m=>{f.limit=+m[1];f.sort=f.sort||'top';f.chips.push(['Top '+m[1],'limit']);});
+  take(/\b(highest|tallest)\b/g,()=>{f.sort='ele';f.chips.push(['Highest first','sort']);});
+  take(/\b(lowest)\b/g,()=>{f.sort='eleAsc';f.chips.push(['Lowest first','sort']);});
+  take(/\b(longest|furthest|farthest)\b/g,()=>{f.sort='long';f.chips.push(['Longest first','sort']);});
+  take(/\b(shortest|quickest)\b/g,()=>{f.sort='short';f.chips.push(['Shortest first','sort']);});
+  take(/\b(hardest|toughest|most difficult|biggest climb|steepest)\b/g,()=>{f.sort='climb';f.chips.push(['Hardest first','sort']);});
+  take(/\b(easiest|mellowest|flattest)\b/g,()=>{f.sort='easy';f.chips.push(['Easiest first','sort']);});
+  take(/\b(closest|nearest|near me|nearby|around me|close to me|close by)\b/g,()=>{f.near=true;f.sort=f.sort||'near';});
+  take(/\b(best|top rated|highest rated|most popular|popular|favorite|favourites?|bucket list)\b/g,()=>{f.sort=f.sort||'top';});
+  /* drive time */
+  take(/\b(?:under|within|less than|max|up to|<)\s*(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\b(?:\s*(?:drive|driving|away|from (?:home|seattle|me)))?/g,m=>{f.maxDriveH=+m[1];f.chips.push(['≤ '+m[1]+' h drive','drive']);});
+  take(/\b(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\s*(?:drive|driving|away)\b/g,m=>{f.maxDriveH=+m[1];f.chips.push(['≤ '+m[1]+' h drive','drive']);});
+  /* places: "near/around/in/from/within N mi of <place>" */
+  for(const [name,lat,lng,rad] of PLACES){const re=new RegExp('\\b(?:within\\s+(\\d+)\\s*(?:mi|miles?|km)\\s+(?:of|from)\\s+|near|around|close to|by|from|in|at|outside|out of)?\\s*(?:the\\s+)?'+name.replace(/ /g,'\\s+')+'\\b','g');
+    if(re.test(s)){s=s.replace(re,(m,r)=>{const radius=r?+r:rad;if(!f.place){f.place={name,lat,lng};f.radius=radius;f.chips.push(['Near '+name.replace(/\b\w/g,c=>c.toUpperCase())+(r?' · '+r+' mi':''),'place']);}return ' ';});}}
+  /* negation phrases */
+  take(/\b(no|without|free of|not)\s*permits?\b|\bwalk[- ]?ups?\b|\bpermit[- ]free\b|\bself[- ]issue\b/g,()=>{f.cls='go';f.chips.push(['Walk-up','cls']);});
+  take(/\bpermit(?:ed|s)?\s*(?:required|only|needed)?\b/g,()=>{if(!f.cls){f.cls='permit';f.chips.push(['Permit','cls']);}});
+  take(/\b(?:not|no|non)\s+(easy|moderate|hard|strenuous|difficult)\b/g,m=>{const d={strenuous:'hard',difficult:'hard'}[m[1]]||m[1];f.notDiff.push(d);f.chips.push(['Not '+d,'notdiff']);});
+  take(/\b(?:no|not|without|skip|except)\s+(lakes?|summits?|peaks?|passes|glaciers?|falls|waterfalls?|camps?|coast|beaches?)\b/g,m=>{const k=WORD2KIND[m[1]]||WORD2KIND[STEM(m[1])];if(k){f.notKinds.push(k);f.chips.push(['No '+KIND[k].toLowerCase()+'s','notkind']);}});
+  /* numeric ranges & bounds */
+  const ft=/(?:ft|feet|foot|')/,mi=/(?:mi|miles?|m)\b(?!\s*(?:ft|feet))/;
+  take(/\b(?:between\s+)?(\d[\d,]*(?:\.\d+)?)\s*(?:-|–|to|and)\s*(\d[\d,]*(?:\.\d+)?)\s*(?:mi|miles?)\b/g,m=>{f.minMi=num(m[1]);f.maxMi=num(m[2]);f.chips.push([m[1]+'–'+m[2]+' mi','range']);});
+  take(/\b(?:between\s+)?(\d[\d,]*k?)\s*(?:-|–|to|and)\s*(\d[\d,]*k?)\s*(?:ft|feet|foot|')/g,m=>{f.minFt=num(m[1]);f.maxFt=num(m[2]);f.chips.push([num(m[1]).toLocaleString()+'–'+num(m[2]).toLocaleString()+' ft','range']);});
+  take(/\b(?:about|around|roughly|approximately|~)\s*(\d+(?:\.\d+)?)\s*(?:mi|miles?)\b/g,m=>{f.minMi=+m[1]*.8;f.maxMi=+m[1]*1.2;f.chips.push(['≈ '+m[1]+' mi','range']);});
+  take(/\b(?:under|below|less than|up to|max(?:imum)?|<|shorter than|at most|no more than)\s*(\d+(?:\.\d+)?)\s*(?:mi|miles?|m)?\b(?!\s*(?:ft|feet|foot|'|h\b|hr|hour))/g,m=>{f.maxMi=+m[1];f.chips.push(['≤ '+m[1]+' mi','maxMi']);});
+  take(/\b(?:under|below|less than|up to|max(?:imum)?|<|at most)\s*(\d[\d,]*k?)\s*(?:ft|feet|foot|'|of (?:gain|climb|elevation))\b/g,m=>{f.maxFt=num(m[1]);f.chips.push(['≤ '+num(m[1]).toLocaleString()+' ft','maxFt']);});
+  take(/\b(?:over|above|more than|at least|min(?:imum)?|>|longer than|no less than)\s*(\d+(?:\.\d+)?)\s*(?:mi|miles?)\b/g,m=>{f.minMi=+m[1];f.chips.push(['≥ '+m[1]+' mi','minMi']);});
+  take(/\b(?:over|above|more than|at least|min(?:imum)?|>|higher than)\s*(\d[\d,]*k?)\s*(?:ft|feet|foot|')\s*(?:high|elevation|up|altitude)\b/g,m=>{f.minEle=num(m[1]);f.chips.push(['Above '+num(m[1]).toLocaleString()+' ft','ele']);});
+  take(/\b(?:below|under|lower than)\s*(\d[\d,]*k?)\s*(?:ft|feet|foot|')\s*(?:high|elevation|up|altitude)\b/g,m=>{f.maxEle=num(m[1]);f.chips.push(['Below '+num(m[1]).toLocaleString()+' ft','ele']);});
+  take(/\b(?:over|above|more than|at least|min(?:imum)?|>|bigger than)\s*(\d[\d,]*k?)\s*(?:ft|feet|foot|')\b/g,m=>{f.minFt=num(m[1]);f.chips.push(['≥ '+num(m[1]).toLocaleString()+' ft','minFt']);});
+  take(/\b(\d+(?:\.\d+)?)\s*(?:mi|miles?)\b/g,m=>{if(f.maxMi==null&&f.minMi==null){f.maxMi=+m[1];f.chips.push(['≤ '+m[1]+' mi','maxMi']);}});
+  take(/\b(\d[\d,]*k?)\s*(?:ft|feet)\b/g,m=>{if(f.maxFt==null&&f.minFt==null){f.maxFt=num(m[1]);f.chips.push(['≤ '+num(m[1]).toLocaleString()+' ft','maxFt']);}});
+  /* descriptors */
+  take(/\b(easy|easier|mellow|gentle|beginner|beginners|kid[- ]?friendly|family|families|first[- ]timer?s?)\b/g,()=>{if(!f.diff){f.diff='easy';f.chips.push(['Easy','diff']);}});
+  take(/\b(moderate|medium|intermediate)\b/g,()=>{if(!f.diff){f.diff='moderate';f.chips.push(['Moderate','diff']);}});
+  take(/\b(hard|strenuous|difficult|brutal|tough|big|epic|challenging|burly|type 2)\b/g,()=>{if(!f.diff){f.diff='hard';f.chips.push(['Hard','diff']);}});
   take(/\bwilderness\b/g,()=>{f.wild=true;f.chips.push(['Wilderness','wild']);});
-  take(/\b(photo|photos|pictures?|photographed)\b/g,()=>{f.photo=true;f.chips.push(['With photo','photo']);});
-  take(/\b(3d|route line|traced)\b/g,()=>{f.route=true;f.chips.push(['3D trail','route']);});
-  const toks=normTok(s);
-  toks.forEach(w=>{if(WORD2KIND[w]){if(!f.kinds.includes(WORD2KIND[w])){f.kinds.push(WORD2KIND[w]);f.chips.push([KIND[WORD2KIND[w]]||w,'kind:'+WORD2KIND[w]]);}return;}
-    if(STOP.has(w))return;f.terms.push(w);});
-  /* region / land phrases: match against the region vocabulary */
+  take(/\b(photo|photos|pictures?|photographed|with a photo)\b/g,()=>{f.photo=true;f.chips.push(['With photo','photo']);});
+  take(/\b(3d|route line|traced|with a map)\b/g,()=>{f.route=true;f.chips.push(['3D trail','route']);});
+  take(/\b(this weekend|weekend|tonight|tomorrow|next week|in (?:june|july|august|september|october))\b/g,()=>{});
+  /* remaining words: -minus exclusions, kinds, regions, free terms */
+  const raw=s.split(/\s+/).filter(Boolean);
+  raw.forEach(w0=>{let neg=false;let w=w0;
+    if(w.startsWith('\u0001')){const k=+w.slice(1);if(held[k]!=null){neg=true;w=held[k];}else return;}
+    else if(w.startsWith('-')&&w.length>1){neg=true;w=w.slice(1);}
+    normTok(w).forEach(t=>{if(neg){
+        if(/^permits?$/.test(t)){f.cls='go';f.chips.push(['Walk-up','cls']);return;}
+        if(WORD2KIND[t]){const k=WORD2KIND[t];if(!f.notKinds.includes(k)){f.notKinds.push(k);f.chips.push(['No '+(KIND[k]||t).toLowerCase()+'s','notkind']);}return;}
+        if(/^(easy|moderate|hard)$/.test(t)){f.notDiff.push(t);f.chips.push(['Not '+t,'notdiff']);return;}
+        f.negTerms.push(STEM(t));f.chips.push(['− '+t,'neg']);return;}
+      if(WORD2KIND[t]){const k=WORD2KIND[t];if(!f.kinds.includes(k)){f.kinds.push(k);f.chips.push([KIND[k]||t,'kind:'+k]);}return;}
+      if(STOP.has(t))return;f.terms.push(t);});});
+  /* region phrases (longest first) */
   let phrase=' '+f.terms.join(' ')+' ';
   REGIONV.forEach(([lab,key,kind])=>{const k=' '+key+' ';if(phrase.includes(k)&&!f.regions.some(r=>r[1]===lab)){f.regions.push([kind,lab]);f.chips.push([lab,'region']);phrase=phrase.replace(k,' ');}});
-  f.terms=normTok(phrase);
-  f.terms=f.terms.map(w=>{const fz=fuzzy(w);if(fz&&!NAMES.includes(w)){f.fuzz.push([w,fz]);return fz;}return w;});
+  f.terms=normTok(phrase).filter(t=>!STOP.has(t));
+  /* spelling */
+  f.terms=f.terms.map(w=>{const c=correct(w);if(c){f.corrections.push([w,c]);return c;}return w;});
+  if(f.near&&!f.place){f.place={name:SET.home.name||'home',lat:SET.home.lat,lng:SET.home.lng};f.radius=f.radius||80;f.chips.push(['Near '+f.place.name,'place']);}
   return f;}
-let REGIONV=[];
-function buildRegionVocab(){const m=new Map();OPTIONS.forEach(o=>{m.set(o.region.toLowerCase(),['region',o.region]);if(o.wild)m.set(o.wild.toLowerCase(),['wild',o.wild]);});
-  REGIONV=[...m.entries()].map(([key,[kind,lab]])=>[lab,normTok(key).join(' '),kind]).filter(x=>x[1].length>3).sort((a,b)=>b[1].length-a[1].length);
-  REGIONV.push(['Olympics','olympic','region'],['Olympics','olympics','region'],['North Cascades','north cascades','region'],['Rainier & Crest','rainier','region'],['Alpine Lakes','alpine lakes','region'],['Glacier Peak','glacier peak','region'],['South Cascades','south cascades','region'],['Pasayten & Sawtooth','pasayten','region'],['Eastern Washington','eastern','region'],['Olympic Coast','coast','region']);}
-function searchRun(q,sort){const f=parseQuery(q);
-  const hits=[];OPTIONS.forEach(o=>{
-    if(f.cls&&o.cls!==f.cls)return;if(f.maxMi!=null&&o.dist>f.maxMi)return;if(f.minMi!=null&&o.dist<f.minMi)return;
-    if(f.maxFt!=null&&o.gain>f.maxFt)return;if(f.minFt!=null&&o.gain<f.minFt)return;if(f.diff&&difficulty(o)!==f.diff)return;
-    if(f.kinds.length&&!f.kinds.includes(o.cat))return;if(f.wild&&!o.wilderness&&!(o.wild||'').includes('Wilderness'))return;
-    if(f.photo&&!o.img)return;if(f.route&&!ROUTES[o.id])return;
-    if(f.regions.length&&!f.regions.some(([k,lab])=>o.region===lab||(o.wild||'')===lab||o.region.toLowerCase().startsWith(lab.toLowerCase())||(o.wild||'').toLowerCase().includes(lab.toLowerCase())))return;
-    let sc=0;
-    for(const t of f.terms){let hit=false;
-      if(o._nm.some(w=>w===t)){sc+=12;hit=true;}else if(o._nm.some(w=>w.startsWith(t))){sc+=8;hit=true;}
-      else if([...o._hay].some(w=>w===t||w.startsWith(t))){sc+=3;hit=true;}
-      if(!hit)return;}
-    sc+=ratingOf(o)*.6+(o.img?.4:0);
-    if(f.near)sc-=awayMi(o)/40;
-    hits.push([sc,o]);});
-  const by={rel:(a,b)=>b[0]-a[0],top:(a,b)=>ratingOf(b[1])-ratingOf(a[1])||a[1].rank-b[1].rank,near:(a,b)=>awayMi(a[1])-awayMi(b[1]),
-    short:(a,b)=>a[1].dist-b[1].dist,climb:(a,b)=>b[1].gain-a[1].gain};
-  hits.sort(by[f.near&&sort==='rel'?'near':sort]||by.rel);
-  return{f,hits:hits.map(h=>h[1])};}
+/* ── scoring ── */
+function matchTerm(o,t){const st=STEM(t);const pm=IDX.post.get(t)||IDX.post.get(st);if(pm&&pm.has(o._i))return[1,pm.get(o._i),t];
+  let best=null;
+  for(const w of o._hay){if(w.length>t.length&&w.startsWith(t)&&t.length>=3){
+    const wt=(IDX.post.get(w)&&IDX.post.get(w).get(o._i))||1;
+    const q=.55+.35*(t.length/w.length);            /* the closer the prefix is to the whole word, the better */
+    if(!best||q*wt>best[0]*best[1])best=[q,wt,w];}}
+  return best;}
+function scoreDoc(o,f){let sc=0;const why=[];
+  for(const t of f.terms){const m=matchTerm(o,t);if(!m)return null;const [q,w,tok]=m;sc+=q*w*idf(tok);why.push(tok);}
+  if(f.terms.length>1){const nm=' '+o._nm.join(' ')+' ';if(nm.includes(' '+f.terms.join(' ')+' '))sc*=1.6;else if(f.terms.every(t=>o._nm.some(w=>w===t||w===STEM(t)||w.startsWith(t))))sc*=1.25;}
+  if(f.kinds.length&&f.kinds.includes(o.cat))sc*=1.35;
+  sc+=ratingOf(o)*.9+(photoOf(o)?.6:0)+Math.min(1,reviewAgg(o.id).n*.3)+(o.auto?0:.4);
+  return[sc,why];}
+function passesF(o,f){if(f.cls&&o.cls!==f.cls)return false;if(f.maxMi!=null&&o.dist>f.maxMi)return false;if(f.minMi!=null&&o.dist<f.minMi)return false;
+  if(f.maxFt!=null&&o.gain>f.maxFt)return false;if(f.minFt!=null&&o.gain<f.minFt)return false;if(f.minEle!=null&&!(o.ele>=f.minEle))return false;if(f.maxEle!=null&&!(o.ele<=f.maxEle))return false;
+  if(f.diff&&difficulty(o)!==f.diff)return false;if(f.notDiff.length&&f.notDiff.includes(difficulty(o)))return false;
+  if(f.kinds.length&&!f.terms.length&&!f.kinds.includes(o.cat))return false;
+  if(f.kinds.length&&f.terms.length&&!f.kinds.includes(o.cat)&&!f.kinds.some(k=>(KINDWORDS[k]||[]).some(w=>o._hay.has(w)||o._hay.has(STEM(w)))))return false;
+  if(f.notKinds.length&&f.notKinds.includes(o.cat))return false;
+  if(f.wild&&!o.wilderness&&!/Wilderness/.test(o.wild||''))return false;if(f.photo&&!photoOf(o))return false;if(f.route&&!ROUTES[o.id])return false;
+  if(f.regions.length&&!f.regions.some(([k,lab])=>o.region===lab||(o.wild||'')===lab||o.region.toLowerCase().startsWith(lab.toLowerCase())||(o.wild||'').toLowerCase().includes(lab.toLowerCase())))return false;
+  if(f.negTerms.length&&f.negTerms.some(t=>o._hay.has(t)||o._hay.has(STEM(t))))return false;
+  if(f.place&&havMi(f.place,trailheadOf(o))>f.radius)return false;
+  if(f.maxDriveH!=null&&awayMi(o)*1.35/38>f.maxDriveH)return false;return true;}
+var SSORTS={rel:null,top:(a,b)=>ratingOf(b)-ratingOf(a)||a.rank-b.rank,near:(a,b)=>awayMi(a)-awayMi(b),short:(a,b)=>a.dist-b.dist,long:(a,b)=>b.dist-a.dist,climb:(a,b)=>b.gain-a.gain,
+  easy:(a,b)=>(a.dist+a.gain/500)-(b.dist+b.gain/500),ele:(a,b)=>(b.ele||0)-(a.ele||0),eleAsc:(a,b)=>(a.ele||1e9)-(b.ele||1e9)};
+function runQuery(f,sort){const scored=[];OPTIONS.forEach(o=>{if(!passesF(o,f))return;const r=scoreDoc(o,f);if(!r)return;let [sc,why]=r;if(f.place)sc-=havMi(f.place,trailheadOf(o))/25;scored.push([sc,o,why]);});
+  const s=sort&&sort!=='rel'?sort:(f.sort||'rel');
+  if(s==='near'&&!f.place){const home=SET.home;scored.sort((a,b)=>awayMi(a[1])-awayMi(b[1]));}
+  else if(SSORTS[s])scored.sort((a,b)=>SSORTS[s](a[1],b[1]));else scored.sort((a,b)=>b[0]-a[0]);
+  return scored;}
+function searchRun(q,sort){const f=parseQuery(q);let scored=runQuery(f,sort);let relaxed=null;
+  if(!scored.length&&(f.terms.length||f.chips.length)){/* zero-result recovery: loosen one constraint at a time */
+    const tries=[['spelling',g=>{g.terms=g.terms.slice(0,-1);}],['distance',g=>{g.maxMi=g.minMi=null;}],['elevation',g=>{g.maxFt=g.minFt=g.minEle=g.maxEle=null;}],['difficulty',g=>{g.diff=null;g.notDiff=[];}],['place',g=>{g.place=null;g.radius=null;g.maxDriveH=null;}],['region',g=>{g.regions=[];}],['kind',g=>{g.kinds=[];}],['everything',g=>{g.terms=[];g.cls=null;}]];
+    const g=JSON.parse(JSON.stringify(f));for(const [what,fn] of tries){fn(g);const r=runQuery(g,sort);if(r.length){scored=r;relaxed=what;break;}}}
+  const hits=scored.map(x=>x[1]);const why=new Map(scored.map(x=>[x[1].id,x[2]]));
+  /* facets over the result set */
+  const fac={region:{},kind:{},diff:{},cls:{}};hits.forEach(o=>{fac.region[o.region]=(fac.region[o.region]||0)+1;fac.kind[o.cat]=(fac.kind[o.cat]||0)+1;fac.diff[difficulty(o)]=(fac.diff[difficulty(o)]||0)+1;fac.cls[o.cls]=(fac.cls[o.cls]||0)+1;});
+  /* knowledge panel: one answer clearly dominates a name-ish query */
+  let answer=null;
+  if(f.terms.length&&scored.length){const top=scored[0][1];const nameHit=f.terms.every(t=>top._nm.some(w=>w===t||w===STEM(t)||w.startsWith(t)));
+    const kindHit=!f.kinds.length||f.kinds.some(k=>(KINDWORDS[k]||[]).some(w=>top._nm.includes(w)))||f.kinds.includes(top.cat);
+    if(nameHit&&kindHit&&(scored.length===1||scored[0][0]>scored[1][0]*1.35))answer=top;}
+  return{f,hits:f.limit?hits.slice(0,f.limit):hits,why,facets:fac,relaxed,answer,corrected:f.corrections.length?f.corrections:null};}
+/* ── autocomplete ── */
+function suggest(q){q=String(q||'').trim();const out=[];if(!q)return out;const toks=normTok(q);const last=toks[toks.length-1]||'';const prefix=toks.slice(0,-1).join(' ');
+  const {hits}=searchRun(q,'rel');hits.slice(0,5).forEach(o=>out.push({t:'hike',id:o.id,label:o.name,sub:(o.wild||o.region)+' · '+fd(o.dist)+' · +'+fe(o.gain),o}));
+  PLACES.filter(p=>p[0].startsWith(last)&&last.length>=2).slice(0,3).forEach(p=>out.push({t:'place',label:'near '+p[0].replace(/\b\w/g,c=>c.toUpperCase()),q:(prefix?prefix+' ':'')+'near '+p[0]}));
+  Object.entries(KIND).filter(([k,l])=>l.toLowerCase().startsWith(last)&&last.length>=2).slice(0,2).forEach(([k,l])=>out.push({t:'kind',label:l+'s',q:(prefix?prefix+' ':'')+l.toLowerCase()}));
+  return out.slice(0,9);}
 /* ═══ v3.2 data layer: units · photos · route facts · conditions · offline ═══ */
 const UNITS=()=>SET.units==='km'?'km':'mi';
 const fdv=mi=>{const v=UNITS()==='km'?mi*1.609344:mi;return (v<10?v.toFixed(1):v.toFixed(0)).replace(/\.0$/,'');};
@@ -2930,7 +3112,7 @@ function boot(){
   let curStatus='all',curRegion='all';             /* legacy names the engine reads */
   let view=OPTIONS.slice(),shown=0;const PAGE=30;
   const F={diff:null,len:null,gain:null,kinds:new Set(),region:null,cls:null,more:new Set()};
-  let SORT='top';
+  let SORT='top';let AREA=null,areaMoved=false;
   function filterActive(){return view.length!==OPTIONS.length;}
   /* ── toast ── */
   let toastT;function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||2200);}
@@ -2946,6 +3128,7 @@ function boot(){
   const MORE=[['photo','With photo',o=>!!o.img],['route','3D trail line',o=>!!ROUTES[o.id]],['wild','Designated wilderness',o=>o.wilderness||/Wilderness/.test(o.wild||'')],['verified','Hand-verified',o=>!o.auto]];
   const REGIONS=[...new Set(OPTIONS.map(o=>o.region))].sort((a,b)=>OPTIONS.filter(o=>o.region===b).length-OPTIONS.filter(o=>o.region===a).length);
   function passes(o){
+    if(AREA&&!(o.lng>=AREA[0]&&o.lng<=AREA[2]&&o.lat>=AREA[1]&&o.lat<=AREA[3]))return false;
     if(F.diff&&difficulty(o)!==F.diff)return false;
     if(F.len){const L=LENS.find(l=>l[0]===F.len);if(L&&!L[2](o))return false;}
     if(F.gain){const G=GAINS.find(l=>l[0]===F.gain);if(G&&!G[2](o))return false;}
@@ -2962,8 +3145,9 @@ function boot(){
     curStatus=F.cls||'all';curRegion=F.region||'all';
     resetList();buildDeck();applyPinFilter();buildFrow();
     $('hikeCount').textContent=view.length.toLocaleString();$('sortLabel').textContent=SORTL[SORT];
+    renderAreaBar();
     $('stackEmpty').style.display=view.length?'none':'flex';
-    if(map&&!FLY_ACTIVE()&&filterActive()&&view.length){const b=new maplibregl.LngLatBounds();view.forEach(o=>b.extend([o.lng,o.lat]));
+    if(map&&!FLY_ACTIVE()&&!AREA&&filterActive()&&view.length){const b=new maplibregl.LngLatBounds();view.forEach(o=>b.extend([o.lng,o.lat]));
       map.fitBounds(b,{padding:isMobile()?{top:150,bottom:230,left:26,right:26}:{top:60,left:470,bottom:70,right:70},duration:reduced?0:900,maxZoom:10.5});}}
   function FLY_ACTIVE(){return document.body.classList.contains('flying');}
   function nActive(){return (F.diff?1:0)+(F.len?1:0)+(F.gain?1:0)+F.kinds.size+(F.region?1:0)+(F.cls?1:0)+F.more.size;}
@@ -3105,10 +3289,19 @@ function boot(){
     const mi=HIKED.reduce((a,h)=>a+(h.mi||0),0),ft=HIKED.reduce((a,h)=>a+(h.ft||0),0);
     $('pSaved').textContent=n;$('pHiked').textContent=HIKED.length;$('pMiles').textContent=Math.round(mi).toLocaleString();$('pGain').textContent=Math.round(ft).toLocaleString();}
   /* ── shared rows (search, saved, hiked) ── */
-  function appRow(o,extra){const r=document.createElement('div');r.className='approw';const d=difficulty(o);
+  function snippet(o,f){
+    const a=reviewAgg(o.id);const rv=(REVIEWS[o.id]||[]).slice(-1)[0];const cd=(COND[o.id]||[]).slice(-1)[0];
+    if(cd&&(cd.t.length||cd.n))return'“'+esc([cd.t.join(' · '),cd.n].filter(Boolean).join(' — ')).slice(0,110)+'” · condition report';
+    if(rv&&rv.t)return'“'+esc(rv.t).slice(0,110)+'”'+(rv.n?' — '+esc(rv.n):'');
+    const base=o.auto
+      ?`${KIND[o.cat]||'Destination'} in ${o.wild||o.region}, ${fd(o.dist)} round trip climbing ${fe(o.gain)} to ${o.ele?fe(o.ele):'camp'}. ${o.cls==='permit'?'Park permit required.':'Walk-up, self-issue at the trailhead.'}`
+      :String(o.why||'');
+    return esc(base).slice(0,150)+(base.length>150?'…':'');}
+  function appRow(o,extra,f){const r=document.createElement('div');r.className='approw';const d=difficulty(o);const a=reviewAgg(o.id);
     r.innerHTML=`${photoOf(o)?`<img src="${photoOf(o).u}" alt="" loading="lazy">`:`<span class="approw-pf" data-photo="${o.id}">${profSVG(o,64,64)}</span>`}
-      <div class="t"><b>${esc(o.name)}</b><span>${esc(o.wild||o.loc||o.region)}</span>
-        <div class="mt">${starsSVG(ratingOf(o),9)}<span class="stamp ${d}" style="transform:none;padding:1px 6px">${DIFFL[d]}</span><b>${fdv(o.dist)}</b> ${fdu()} · <b>${fev(o.gain)}</b> ${feu()}${extra?' · '+extra:''}</div></div>
+      <div class="t"><b>${esc(o.name)}</b><span>${esc(o.wild||o.loc||o.region)} · ${KIND[o.cat]||'Camp'}</span>
+        <div class="mt"><b class="rt">${ratingOf(o).toFixed(1)}</b>${starsSVG(ratingOf(o),9)}<span class="rev">${a.n?'('+a.n+')':'(computed)'}</span><span class="stamp ${d}" style="transform:none;padding:1px 6px">${DIFFL[d]}</span><b>${fdv(o.dist)}</b> ${fdu()} · <b>${fev(o.gain)}</b> ${feu()}${extra?' · '+extra:''}</div>
+        <span class="why">${snippet(o,f)}</span></div>
       <div class="r">${favHTML(o.id)}<span class="rev">${driveEst(o)}</span></div>`;
     r.addEventListener('click',e=>{if(e.target.closest('.fav'))return;openHike(o.id);});return r;}
   function openHike(id){const o=OPTIONS.find(x=>x.id===id);if(!o)return;
@@ -3130,7 +3323,7 @@ function boot(){
     window.scrollTo(0,0);}
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
   $('brandBtn').addEventListener('click',()=>go('home'));
-  $('hSearch').addEventListener('click',()=>{go('search');setTimeout(()=>$('sq').focus(),80);});
+  $('hSearch').addEventListener('click',()=>{go('search');setTimeout(()=>{$('sq').focus();showAC(sq,$('sac'));},80);});
   $('menuBtn').addEventListener('click',()=>$('menu').classList.add('open'));$('menuClose').addEventListener('click',()=>$('menu').classList.remove('open'));
   addEventListener('resize',()=>{hostRail();if(!isMobile()&&document.body.dataset.tab==='list')go('explore');});
   window.addEventListener('keydown',e=>{
@@ -3139,26 +3332,135 @@ function boot(){
     if(e.key==='/'&&!/input|textarea/i.test(e.target.tagName)){e.preventDefault();(isMobile()?(go('search'),$('sq')):$('gq')).focus();}});
   /* ── global search box → search screen ── */
   const gq=$('gq'),sq=$('sq');
-  gq.addEventListener('focus',()=>{if(document.body.dataset.tab!=='search'){go('search');sq.value=gq.value;renderSearch();setTimeout(()=>{sq.focus();sq.setSelectionRange(sq.value.length,sq.value.length);},30);}});
-  gq.addEventListener('input',()=>{sq.value=gq.value;renderSearch();});
-  /* ── search screen ── */
-  let SSORT='rel',sPage=1,sT;
+  gq.addEventListener('focus',()=>{ensureGaz();if(document.body.dataset.tab!=='search'){go('search');sq.value=gq.value;renderSearch();setTimeout(()=>{sq.focus();sq.setSelectionRange(sq.value.length,sq.value.length);},30);}});
+  gq.addEventListener('input',()=>{sq.value=gq.value;renderSearch();showAC(gq,$('gac'));});
+  /* ── search screen (engine v2) ── */
+  let SSORT='rel',sPage=1,sT,lastHits=[],lastF=null;const RECENT=LS.get('fl.recent',[]);
   $('ssort').addEventListener('change',e=>{SSORT=e.target.value;renderSearch();});
-  sq.addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(()=>{sPage=1;renderSearch();},120);$('sboxEl').classList.toggle('has',!!sq.value);});
+  const hl=(name,f)=>{if(!f||!f.terms.length)return esc(name);let out=esc(name);f.terms.forEach(t=>{if(t.length<2)return;out=out.replace(new RegExp('(^|[^a-z])('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[a-z]*)','ig'),'$1<mark>$2</mark>');});return out;};
+  function pushRecent(q){q=q.trim();if(!q)return;const i=RECENT.indexOf(q);if(i>-1)RECENT.splice(i,1);RECENT.unshift(q);RECENT.splice(8);LS.set('fl.recent',RECENT);}
+  sq.addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(()=>{sPage=1;renderSearch();showAC(sq,$('sac'));},90);$('sboxEl').classList.toggle('has',!!sq.value);});
+  sq.addEventListener('keydown',e=>acKeys(e,sq,$('sac')));sq.addEventListener('focus',()=>{ensureGaz();showAC(sq,$('sac'));});
+  gq.addEventListener('keydown',e=>acKeys(e,gq,$('gac')));
   $('sclr').addEventListener('click',()=>{sq.value='';gq.value='';sPage=1;renderSearch();sq.focus();});
   $('smore').addEventListener('click',()=>{sPage++;renderSearch(true);});
-  const SUGG=['lakes under 8 mi','no permit hot spring','hard summit north cascades','easy lake near me','glacier over 3000 ft','olympic coast','alpine lakes 3d','falls under 6 mi','pass over 5000 ft','wilderness lake photo'];
-  $('sugg').innerHTML=SUGG.map(s=>`<button class="chip">${s}</button>`).join('');
-  $('sugg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{sq.value=b.textContent;gq.value=sq.value;sPage=1;renderSearch();}));
-  function renderSearch(append){const q=sq.value||'';$('sboxEl').classList.toggle('has',!!q);
-    const {f,hits}=searchRun(q,SSORT);
-    $('parsed').innerHTML=f.chips.map(([l])=>`<span class="chip">${esc(l)}</span>`).join('')+f.fuzz.map(([a,b])=>`<span class="chip"><b>${esc(a)}</b>→ ${esc(b)}</span>`).join('');
-    $('scount').textContent=hits.length.toLocaleString();
-    const box=$('sresults');if(!append)box.innerHTML='';
-    const from=append?(sPage-1)*40:0,to=sPage*40;
-    hits.slice(from,to).forEach(o=>box.appendChild(appRow(o,f.near?Math.round(awayMi(o))+' mi away':null)));
-    $('smore').style.display=hits.length>to?'':'none';
-    if(!hits.length)box.innerHTML=`<div class="emptystate"><b>No matches</b><span>Try a lake, a range, “no permit”, or loosen a number.</span></div>`;}
+  const SUGG=['lakes near leavenworth under 10 mi','hardest hike in the olympics','highest lake in the alpine lakes','no permit within 2 hours of seattle','enchantments','easy lake with a photo','glaciers over 5000 ft','hot springs','best summits north cascades','5-10 mi pass','falls under 6 mi','wilderness camp -permit'];
+  document.addEventListener('click',e=>{if(!e.target.closest('.swrap,.gwrap')){$('sac').classList.remove('open');$('gac').classList.remove('open');}});
+  function acItem(sg,f){const ic={hike:'⛰',place:'◎',kind:'◆',recent:'↺',town:'⌂',city:'⌂',village:'⌂',hamlet:'⌂',locality:'⌂',road:'⟶',trail:'⟁',peak:'▲',lake:'💧',pass:'⌒',river:'〜',creek:'〜',falls:'⌇',glacier:'❄',park:'◈'}[sg.t]||'·';
+    return`<button data-acq="${esc(sg.q||'')}" data-acid="${esc(sg.id||'')}" data-acgo="${sg.go?esc(JSON.stringify(sg.go)):''}"><i>${ic}</i><span><b>${sg.t==='hike'?hl(sg.label,f):esc(sg.label)}</b>${sg.sub?`<small>${esc(sg.sub)}</small>`:''}</span></button>`;}
+  function showAC(inp,box){const q=inp.value.trim();let items=[];let f=null;
+    if(!q){items=RECENT.map(r=>({t:'recent',label:r,q:r}));if(!items.length){box.classList.remove('open');return;}box.innerHTML='<div class="sach">Recent</div>'+items.map(i=>acItem(i)).join('');}
+    else{f=parseQuery(q);items=suggest(q);const gz=gazSuggest(q,6);items=items.slice(0,5).concat(gz);if(!items.length){box.classList.remove('open');return;}box.innerHTML=items.map(i=>acItem(i,f)).join('');}
+    box.classList.add('open');box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{box.classList.remove('open');
+      if(b.dataset.acid){pushRecent(inp.value);openHike(b.dataset.acid);return;}if(b.dataset.acgo){goPlace(JSON.parse(b.dataset.acgo));return;}
+      inp.value=b.dataset.acq;if(inp===gq)sq.value=gq.value;else gq.value=sq.value;pushRecent(inp.value);if(document.body.dataset.tab!=='search')go('search');sPage=1;renderSearch();}));}
+  function acKeys(e,inp,box){if(!box.classList.contains('open')){if(e.key==='Enter'){pushRecent(inp.value);if(inp===gq){sq.value=gq.value;if(document.body.dataset.tab!=='search')go('search');}sPage=1;renderSearch();}return;}
+    const bs=[...box.querySelectorAll('button')];let i=bs.findIndex(b=>b.classList.contains('on'));
+    if(e.key==='ArrowDown'){e.preventDefault();i=(i+1)%bs.length;}else if(e.key==='ArrowUp'){e.preventDefault();i=(i-1+bs.length)%bs.length;}
+    else if(e.key==='Enter'){e.preventDefault();if(i>-1)bs[i].click();else{box.classList.remove('open');pushRecent(inp.value);if(inp===gq){sq.value=gq.value;if(document.body.dataset.tab!=='search')go('search');}sPage=1;renderSearch();}return;}
+    else if(e.key==='Escape'){box.classList.remove('open');return;}else return;
+    bs.forEach((b,j)=>b.classList.toggle('on',j===i));}
+  function kpHTML(o,f){const ph=photoOf(o),d=difficulty(o);
+    return`<div class="kp" data-kp="${o.id}"><div class="kph${ph?'':' pf'}" data-photo="${o.id}" data-hero="1">${ph?`<img src="${ph.h}" alt="">`:profSVG(o,300,200)}</div>
+      <div class="kpb"><span class="eyebrow">${KIND[o.cat]||'Overnight'} · ${esc(o.wild||o.region)}</span><h3>${hl(o.name,f)}</h3>
+        <div class="kpm">${starsSVG(ratingOf(o),11)} ${ratingOf(o).toFixed(1)} · <span class="stamp ${d}" style="transform:none;padding:1px 6px">${DIFFL[d]}</span> · ${S[o.cls]} · ${routeType(o)}</div>
+        <div class="kpstats"><div><label>Round trip</label><b>${fd(o.dist)}</b></div><div><label>Climb</label><b>+${fe(o.gain)}</b></div><div><label>Destination</label><b>${o.ele?fe(o.ele):'—'}</b></div><div><label>Drive</label><b>${driveEst(o)}</b></div></div>
+        <div class="kpcond" data-kpcond="${o.id}"><span>Air <b class="mono">…</b></span><span>Alerts <b class="mono">…</b></span><span>Forecast <b class="mono">…</b></span><span>Sunset <b class="mono">${sunTimes(o.lat,o.lng).set}</b></span></div>
+        ${actsHTML(o)}</div></div>`;}
+  function mountKp(o){const box=document.querySelector(`[data-kpcond="${o.id}"]`);if(!box)return;const bs=box.querySelectorAll('b');
+    ensureAQ(o).then(a=>{if(bs[0])bs[0].textContent=a?a.aqi+' · '+a.label:'—';});ensureAlerts(o).then(al=>{if(bs[1])bs[1].textContent=al===null?'—':al.length?al[0].event:'none';});
+    ensureWx(o).then(j=>{if(!bs[2]||!j||!j.daily)return;const d=j.daily,[,l]=WXKIND(d.weather_code[0]);bs[2].textContent=Math.round(d.temperature_2m_max[0])+'° / '+Math.round(d.temperature_2m_min[0])+'° '+l;});}
+  function renderSearch(append){const q=sq.value||'';$('sboxEl').classList.toggle('has',!!q);const t0=performance.now();
+    const R=searchRun(q,SSORT);lastHits=R.hits;lastF=R.f;const f=R.f;const ms=performance.now()-t0;
+    $('parsed').innerHTML=f.chips.map(([l])=>`<span class="chip">${esc(l)}</span>`).join('');
+    const note=[];if(R.corrected)note.push(`Showing results for <b>${esc(f.terms.join(' '))}</b>${f.chips.length?' + '+f.chips.length+' filter'+(f.chips.length>1?'s':''):''} — <button data-literal="${esc(q)}">search instead for “${esc(q)}”</button>`);
+    if(R.relaxed)note.push(`No exact matches. Loosened <b>${R.relaxed}</b> to find these.`);$('snote').innerHTML=note.join('<br>');
+    $('snote').querySelectorAll('[data-literal]').forEach(b=>b.addEventListener('click',()=>{LITERAL=b.dataset.literal;renderSearch();}));
+    $('sugg').innerHTML=q?'':(RECENT.length?'<div class="fh" style="width:100%;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream3);font-weight:800">Recent</div>'+RECENT.map(r=>`<button class="chip" data-q="${esc(r)}">${esc(r)}</button>`).join('')+'<div class="fh" style="width:100%;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream3);font-weight:800;margin-top:6px">Try</div>':'')+SUGG.map(s=>`<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('');
+    $('sugg').querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{sq.value=b.dataset.q;gq.value=sq.value;pushRecent(sq.value);sPage=1;renderSearch();}));
+    $('scount').textContent=R.hits.length.toLocaleString();$('stime').textContent=q?'· '+ms.toFixed(1)+' ms':'';
+    /* knowledge panel */
+    $('skp').innerHTML=R.answer&&!append?kpHTML(R.answer,f):'';if(R.answer&&!append){mountKp(R.answer);$('skp').querySelector('.kp').addEventListener('click',e=>{if(e.target.closest('.acts,.fav'))return;openHike(R.answer.id);});}
+    /* places / roads / trails (gazetteer) */
+    renderGaz(q,f);
+    /* facets */
+    const fac=R.facets;const fchip=(lab,key,val,n)=>`<button class="chip" data-fk="${key}" data-fv="${esc(val)}">${esc(lab)} <span class="n">${n}</span></button>`;
+    const regs=Object.entries(fac.region).sort((a,b)=>b[1]-a[1]).slice(0,6),kinds=Object.entries(fac.kind).sort((a,b)=>b[1]-a[1]).slice(0,6),diffs=Object.entries(fac.diff),clss=Object.entries(fac.cls);
+    $('sfacets').innerHTML=q&&R.hits.length>3?`<span class="fh">Refine</span>${regs.length>1?regs.map(([r,n])=>fchip(r,'region',r,n)).join(''):''}${kinds.length>1?kinds.map(([k,n])=>fchip(KIND[k]||k,'kind',KIND[k]||k,n)).join(''):''}${diffs.length>1?diffs.map(([d,n])=>fchip(DIFFL[d],'diff',d,n)).join(''):''}${clss.length>1?clss.map(([c,n])=>fchip(S[c],'cls',c==='go'?'no permit':'permit',n)).join(''):''}`:'';
+    $('sfacets').querySelectorAll('[data-fk]').forEach(b=>b.addEventListener('click',()=>{sq.value=(sq.value+' '+b.dataset.fv).trim();gq.value=sq.value;sPage=1;renderSearch();}));
+    const box=$('sresults');if(!append)box.innerHTML='';const from=append?(sPage-1)*30:0,to=sPage*30;
+    R.hits.slice(from,to).forEach(o=>{const r=appRow(o,f.place?Math.round(havMi(f.place,trailheadOf(o)))+' '+fdu()+' from '+f.place.name.replace(/\b\w/g,c=>c.toUpperCase()):null,f);
+      const b=r.querySelector('.t b');if(b)b.innerHTML=hl(o.name,f);box.appendChild(r);});
+    $('smore').style.display=R.hits.length>to?'':'none';
+    if(!R.hits.length&&q)box.innerHTML=`<div class="emptystate"><b>Nothing matches that</b><span>Try a lake, a range, a town, or loosen a number.</span></div>`;}
+  let LITERAL=null;
+  /* voice search where the browser offers it */
+  {const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){const mic=$('smic');mic.style.display='';mic.addEventListener('click',()=>{const r=new SR();r.lang='en-US';r.interimResults=true;mic.classList.add('on');
+      r.onresult=e=>{sq.value=[...e.results].map(x=>x[0].transcript).join(' ');gq.value=sq.value;sPage=1;renderSearch();};r.onend=()=>{mic.classList.remove('on');pushRecent(sq.value);};r.onerror=()=>mic.classList.remove('on');r.start();});}}
+  /* gazetteer: cities, towns, places, roads, trails */
+  let GAZ=null,gazP=null,gazRoadsP=null,gazRoads=false;const GAZI={post:new Map()};
+  const GBASE=()=>(typeof ASSET_BASE==='string'&&ASSET_BASE?ASSET_BASE:'');
+  function indexGaz(rows){const off=GAZ?GAZ.length:0;GAZ=GAZ?GAZ.concat(rows):rows;
+    rows.forEach((e,k)=>{const i=off+k;normTok(e[1]).forEach(w=>{[w,STEM(w)].forEach(t=>{let a=GAZI.post.get(t);if(!a){a=[];GAZI.post.set(t,a);}if(a[a.length-1]!==i)a.push(i);});});});}
+  function ensureGaz(){if(GAZ)return Promise.resolve(GAZ);if(gazP)return gazP;
+    return gazP=fetch(GBASE()+'gazetteer.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return null;indexGaz(j);
+      if(document.body.dataset.tab==='search'&&sq.value)renderSearch();return GAZ;}).catch(()=>null);}
+  /* every residential street in the state: a second tier, fetched only when a query looks like a street */
+  function ensureGazRoads(){if(gazRoads)return Promise.resolve();if(gazRoadsP)return gazRoadsP;gazRoads=true;
+    return gazRoadsP=fetch(GBASE()+'gazetteer-roads.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;indexGaz(j);
+      if(document.body.dataset.tab==='search'&&sq.value)renderSearch();}).catch(()=>{});}
+  const GT={city:'City',town:'Town',village:'Village',hamlet:'Hamlet',locality:'Locality',neighborhood:'Neighborhood',peak:'Peak',pass:'Pass',lake:'Lake',river:'River',creek:'Creek',canal:'Canal',falls:'Waterfall',glacier:'Glacier',bay:'Bay',beach:'Beach',cape:'Cape',spring:'Spring','hot spring':'Hot spring',viewpoint:'Viewpoint',campground:'Campground',shelter:'Shelter',lookout:'Lookout',trailhead:'Trailhead',park:'Park',ridge:'Ridge',valley:'Valley',wetland:'Wetland',cliff:'Cliff',cave:'Cave',road:'Road',trail:'Trail'};
+  const GW={city:10,town:8,village:6,hamlet:4,locality:3,neighborhood:3,peak:5,pass:5,lake:5,park:5,trail:5,road:3,river:4,falls:5,glacier:5,'hot spring':6,trailhead:4,campground:4,lookout:5,viewpoint:4};
+  const ROADISH=/\b(road|rd|street|st|ave|avenue|dr|drive|ln|lane|blvd|way|court|ct|place|pl|highway|hwy|route|rte|nf|fs|forest road|sr|i-?\d+|us-?\d+)\b/i;
+  function gazSearch(q,limit){if(!GAZ)return[];if(ROADISH.test(q))ensureGazRoads();
+    const drop=/^(near|around|nearby|close|in|at|to|the|a|of)$/;
+    const toks=normTok(q).filter(t=>!drop.test(t));
+    if(!toks.length)return[];
+    const wantRoad=/\b(road|rd|street|st|ave|avenue|highway|hwy|route|way|blvd|drive|dr|lane|ln)\b/i.test(q),wantTrail=/\btrails?\b/i.test(q);
+    const cand=new Map();
+    toks.forEach((t,ti)=>{const st=STEM(t);const lists=[];
+      if(GAZI.post.get(t))lists.push(GAZI.post.get(t));
+      if(st!==t&&GAZI.post.get(st))lists.push(GAZI.post.get(st));
+      if(ti===toks.length-1&&t.length>=3&&cand.size<4000){let n=0,scan=0;for(const [k,v] of GAZI.post){if(++scan>40000)break;if(k.length>t.length&&k.startsWith(t)){lists.push(v);if(++n>40)break;}}}
+      const seen=new Set();lists.forEach(l=>l.forEach(i=>{if(seen.has(i))return;seen.add(i);cand.set(i,(cand.get(i)||0)+1);}));});
+    const need=Math.max(1,Math.ceil(toks.length*0.5));
+    const here=(map&&map.getCenter&&document.body.dataset.tab==='explore')?{lat:map.getCenter().lat,lng:map.getCenter().lng}:SET.home;
+    const out=[];
+    cand.forEach((n,i)=>{if(n<need)return;const e=GAZ[i];const nm=normTok(e[1]);
+      const cover=n/toks.length;                       /* how much of the query this name accounts for */
+      const tight=toks.filter(t=>nm.some(w=>w===t||w===STEM(t))).length/Math.max(nm.length,1);
+      let sc=cover*14+tight*6+(GW[e[0]]||2)*0.6;
+      if(cover===1)sc+=6;if(nm.length===toks.length&&cover===1)sc+=5;
+      if(e[0]==='city')sc+=Math.log10((e[4]||0)+1)*2;
+      if(wantRoad&&e[0]==='road')sc+=7;if(wantTrail&&e[0]==='trail')sc+=7;
+      if(!wantRoad&&e[0]==='road')sc-=3;if(e[7]==='Street'&&!wantRoad)sc-=3;
+      sc-=Math.min(6,havMi(here,{lat:e[2],lng:e[3]})/90);   /* local answers first, gently */
+      out.push([sc,e,i]);});
+    out.sort((a,b)=>b[0]-a[0]);
+    const seenName=new Set();
+    return out.filter(([,e])=>{const k=e[0]+'|'+e[1].toLowerCase();if(seenName.has(k))return false;seenName.add(k);return true;})
+      .slice(0,limit||8).map(([sc,e,i])=>({t:e[0],label:e[1],
+        sub:(GT[e[0]]||e[0])+(e[5]?' · '+e[5]:'')+(e[0]==='trail'&&e[6]?' · '+fd(e[6]/1.609344):'')+(e[0]==='road'&&e[7]?' · '+e[7]:''),
+        go:{lat:e[2],lng:e[3],bb:e[8]||null,name:e[1],t:e[0]},i}));}
+  function gazSuggest(q,n){if(!GAZ){ensureGaz();return[];}return gazSearch(q,n);}
+  function renderGaz(q,f){let host=document.getElementById('sgaz');if(!host){host=document.createElement('div');host.id='sgaz';$('skp').insertAdjacentElement('afterend',host);}
+    if(!q){host.innerHTML='';return;}if(!GAZ){ensureGaz();host.innerHTML='';return;}
+    const items=gazSearch(q,8);if(!items.length){host.innerHTML='';return;}
+    host.innerHTML=`<div class="gaz"><div class="fh">Places · roads · trails</div>${items.map(it=>{const d=placeDesc(it);
+      return`<button class="gz" data-go='${esc(JSON.stringify(it.go))}'><i>${{city:'⌂',town:'⌂',village:'⌂',hamlet:'⌂',locality:'⌂',neighborhood:'⌂',road:'⟶',trail:'⟁',peak:'▲',lake:'💧',pass:'⌒',river:'〜',creek:'〜',falls:'⌇',glacier:'❄',park:'◈'}[it.t]||'◎'}</i><span><b>${hl(it.label,f)}</b><small>${esc(it.sub)}</small>${d.stars?`<small class="gzr"><b class="rt">${d.avg.toFixed(1)}</b>${starsSVG(d.avg,9)} ${d.n} overnight${d.n===1?'':'s'} within ${fd(d.rad)}</small>`:''}<small class="gzd">${esc(d.text)}</small></span><em>Go →</em></button>`;}).join('')}</div>`;
+    host.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>goPlace(JSON.parse(b.dataset.go))));}
+  function goPlace(g){pushRecent(sq.value);go('explore');toast((GT[g.t]||'Place')+': '+g.name);
+    const run=()=>{if(!map)return setTimeout(run,300);
+      try{if(!map.getSource('place')){map.addSource('place',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'place-pt',type:'circle',source:'place',paint:{'circle-radius':9,'circle-color':'#e4623f','circle-stroke-width':3,'circle-stroke-color':'#f7f1e3'}});
+          map.addLayer({id:'place-lbl',type:'symbol',source:'place',layout:{'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':13,'text-offset':[0,1.4],'text-anchor':'top'},paint:{'text-color':'#f7f1e3','text-halo-color':'#0c1510','text-halo-width':2}});}
+        map.getSource('place').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{n:g.name},geometry:{type:'Point',coordinates:[g.lng,g.lat]}}]});}catch(e){}
+      if(g.bb&&g.bb.length===4&&(g.bb[2]-g.bb[0]>0.01||g.bb[3]-g.bb[1]>0.01))map.fitBounds([[g.bb[0],g.bb[1]],[g.bb[2],g.bb[3]]],{padding:isMobile()?60:{top:80,left:480,bottom:80,right:80},duration:1200,maxZoom:13});
+      else map.flyTo({center:[g.lng,g.lat],zoom:g.t==='city'?11:g.t==='town'?12:13,duration:1400,essential:true});
+      /* overnights near here */
+      SET.home_tmp=g;sq.value='near '+g.name;};run();}
+  /* the gazetteer is a few MB: it loads the first time someone actually searches, not at boot */
+  window.__gaz={ensureGaz,ensureGazRoads,gazSearch,suggest:q=>suggest(q),get GAZ(){return GAZ;},get GAZI(){return GAZI;}};
+  window.__app={get view(){return view;},get AREA(){return AREA;},get openId(){return openId;},go,openHike,applyFilter};
   /* ── saved / hiked screen ── */
   let SUB='saved';document.querySelectorAll('.subtabs [data-sub]').forEach(b=>b.addEventListener('click',()=>{SUB=b.dataset.sub;document.querySelectorAll('.subtabs [data-sub]').forEach(x=>x.classList.toggle('on',x===b));renderSaved();}));
   function renderSaved(){syncCounts();const sv=SUB==='saved';$('savedList').style.display=sv?'':'none';$('hikedList').style.display=sv?'none':'';
@@ -3485,6 +3787,36 @@ function boot(){
     txt.textContent=`Saved ${done-fail} tiles${fail?` (${fail} unavailable)`:''}. Map, terrain and imagery for this hike are on this device.`;toast('Offline map saved');}
   /* boot defaults */
   saveLists();
+
+  /* ── "Search this area" (Google-Maps style) ── */
+  function renderAreaBar(){let bar=document.getElementById('areabar');
+    if(!AREA){if(bar)bar.remove();return;}
+    if(!bar){bar=document.createElement('div');bar.id='areabar';bar.className='areabar';$('frow').insertAdjacentElement('afterend',bar);}
+    bar.innerHTML=`<span>◫ Searching this map area — <b>${view.length.toLocaleString()}</b> here</span><button id="areaClear">Clear area</button>`;
+    bar.querySelector('#areaClear').addEventListener('click',()=>{AREA=null;applyFilter();if(map)fitAll();});}
+  function doAreaSearch(){if(!map)return;const b=map.getBounds();AREA=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()];
+    const btn=$('searchArea');btn.classList.add('busy');applyFilter();areaMoved=false;btn.classList.remove('on','busy');
+    const n=view.length;toast(n?`${n.toLocaleString()} overnight${n===1?'':'s'} in this area`:'No overnights in this view — pan or zoom out');
+    if(isMobile()&&n)scrollDeckTo(view[0].id);}
+  $('searchArea').addEventListener('click',doAreaSearch);
+  (function watchMap(){if(!map)return setTimeout(watchMap,300);
+    const show=()=>{if(FLY_ACTIVE()||document.body.dataset.tab!=='explore')return;$('searchArea').classList.add('on');};
+    map.on('dragend',show);map.on('zoomend',e=>{if(e&&e.originalEvent)show();});
+    map.on('movestart',()=>{areaMoved=true;});})();
+  /* re-running an area search after a filter change keeps the current view */
+  const _applyFilter=applyFilter;
+
+  /* description + rating for a place result: what the catalog knows about its surroundings */
+  function placeDesc(it){const g=it.go;const rad=({city:35,town:30,village:25,hamlet:20,locality:15,neighborhood:15,road:12,trail:6,park:20}[it.t])||12;
+    const near=OPTIONS.map(o=>[havMi(g,trailheadOf(o)),o]).filter(x=>x[0]<=rad).sort((a,b)=>a[0]-b[0]);
+    const n=near.length;const avg=n?near.reduce((a,x)=>a+ratingOf(x[1]),0)/n:0;
+    const kinds={};near.forEach(([,o])=>kinds[o.cat]=(kinds[o.cat]||0)+1);
+    const topKinds=Object.entries(kinds).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,c])=>c+' '+(KIND[k]||k).toLowerCase()+(c>1?'s':''));
+    const lands=[...new Set(near.slice(0,25).map(([,o])=>o.wild||o.region))].slice(0,2);
+    let text;
+    if(!n)text=`${GT[it.t]||'Place'} in Washington. No measured overnights within ${fd(rad)} — the nearest is ${(()=>{const b=OPTIONS.map(o=>[havMi(g,trailheadOf(o)),o]).sort((a,b)=>a[0]-b[0])[0];return b?b[1].name+' at '+fd(b[0]):'far off'})()}.`;
+    else text=`${GT[it.t]||'Place'} · gateway to ${topKinds.join(', ')} within ${fd(rad)}${lands.length?' — '+lands.join(' and ')+'.':'.'} Closest: ${near[0][1].name} (${fd(near[0][0])}).`;
+    return{n,avg,stars:n>0,rad,text};}
 
 }
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
