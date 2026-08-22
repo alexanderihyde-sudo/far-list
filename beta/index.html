@@ -554,6 +554,9 @@ a.gmap svg{width:13px;height:13px;stroke:var(--ink3);fill:none;stroke-width:1.8;
   .card{content-visibility:visible}
 }
 @media (min-width:921px) and (max-width:1180px){#gsearch{max-width:300px}.navlinks button span.l{display:none}}
+/* inside the native app the top safe area is ours: give the nav the notch inset */
+body.native #nav{padding-top:env(safe-area-inset-top);height:calc(var(--nav) + env(safe-area-inset-top))}
+body.native #welcome .wtop{padding-top:calc(14px + env(safe-area-inset-top))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
 @media print{
   body{background:#fff;color:#000;overflow:visible}
@@ -2231,7 +2234,7 @@ function r3dMount(container){
     place();renderer.render(scene,cam);})();
 }
 /* ═══════════════════ app data layer (module scope) ═══════════════════ */
-const BUILD='b3.0821.1809';
+const BUILD='b3.0821.1835';
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const FAVS=new Set(LS.get('fl.favs',LS.get('farlist-favs',[])));
 const HIKED=LS.get('fl.hiked',[]);
@@ -2988,8 +2991,9 @@ function boot(){
     const rs=e.target.closest('[data-rvshare]');if(rs){e.stopPropagation();const [id,i]=rs.dataset.rvshare.split('|');const rv=(REVIEWS[id]||[])[+i];if(!rv)return;
       const url=location.origin+location.pathname+'?rv='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({id,...rv})))))+'#'+id;
       copy(url,'Review link copied — it imports on another tester’s device');return;}});
-  function copy(text,msg){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast(msg)).catch(()=>{prompt('Copy this:',text);});}
+  function copy(text,msg){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast(msg)).catch(()=>{if(NATIVE)nat({cmd:'share',text});else prompt('Copy this:',text);});}
   function shareHike(o){const url=location.origin+location.pathname+'#'+o.id;const data={title:o.name+' — Far List',text:`${o.name}: ${o.dist} mi, +${o.gain.toLocaleString()} ft. ${o.wild||o.region}.`,url};
+    if(NATIVE)return nat({cmd:'share',text:data.text,url});
     if(navigator.share){navigator.share(data).catch(()=>{});}else copy(url,'Link copied');}
   function printHike(o){const pa=$('printarea');const sun=sunTimes(o.lat,o.lng);
     pa.innerHTML=`<h1 style="font-size:28px;margin:0 0 4px">${esc(o.name)}</h1><p style="margin:0 0 14px;color:#444">${esc(o.wild||o.loc||o.region)} · ${S[o.cls]} · ${DIFFL[difficulty(o)]}</p>
@@ -3010,6 +3014,15 @@ function boot(){
       dd.classList.add('open');dd.querySelectorAll('button[data-id]').forEach(b=>b.addEventListener('click',()=>{const o=OPTIONS.find(x=>x.id===b.dataset.id);inp.value=o.name;dd.classList.remove('open');onPick(o);}));};
     inp.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,100);});inp.addEventListener('focus',render);
     document.addEventListener('click',e=>{if(!dd.contains(e.target)&&e.target!==inp)dd.classList.remove('open');});}
+  /* ── native shell bridge (iOS app) ── */
+  const NATIVE=!!(window.__FARLIST_NATIVE||(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.farlist));
+  const nat=m=>{try{window.webkit.messageHandlers.farlist.postMessage(m);}catch(e){}};
+  if(NATIVE){document.body.classList.add('native');
+    const h=$('tHint');if(h)h.textContent='Location permission is asked the first time you record. Recording keeps running with the screen locked — a blue indicator shows while it does.';}
+  window.__native={
+    fix:(lat,lng,alt,acc,t)=>{if(TRK.on&&!TRK.paused&&!TRK.sim)onFix(lat,lng,alt,acc,t||Date.now());},
+    auth:st=>{if(st==='denied'){toast('Location is off for Far List — Settings › Far List › Location › While Using');if(TRK.on)trkFinish();}
+      else if(st==='error')toast('GPS error — move to open sky');}};
   /* ── tracker ── */
   const TRK=window.__TRK={on:false,paused:false,pts:[],t0:0,moving:0,dist:0,gain:0,alt:null,watch:null,hike:null,offN:0,sim:null,lock:null,map:null,tick:null,lastT:0,acc:null};
   picker('trkq','trkdd',o=>{TRK.hike=o;trackScreen();});
@@ -3046,7 +3059,7 @@ function boot(){
       if(alt!=null&&!isNaN(alt)){if(TRK.alt==null)TRK.alt=alt;const sm=TRK.alt*.7+alt*.3;if(sm-TRK.alt>2.5){TRK.gain+=sm-TRK.alt;TRK.alt=sm;}else if(sm<TRK.alt)TRK.alt=sm;}}
     else if(alt!=null&&!isNaN(alt))TRK.alt=alt;
     TRK.pts.push(pt);
-    const off=distToRoute(lat,lng);if(off!=null){if(off>80){TRK.offN++;if(TRK.offN===3){TRK.offSeen=true;$('offroute').classList.add('on');try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}beep();}
+    const off=distToRoute(lat,lng);if(off!=null){if(off>80){TRK.offN++;if(TRK.offN===3){TRK.offSeen=true;$('offroute').classList.add('on');try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}if(NATIVE)nat({cmd:'haptic',kind:'warning'});beep();}
       if(TRK.offN>=3)$('offDist').textContent=Math.round(off*3.28);}else{TRK.offN=0;$('offroute').classList.remove('on');}}
     updTrk();drawTrk(false);}
   let AC=null;function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.35);}catch(e){}}
@@ -3054,24 +3067,27 @@ function boot(){
     const mi=TRK.dist/1609.34;$('tDist').textContent=mi.toFixed(2);$('tGain').textContent=Math.round(TRK.gain*3.28084).toLocaleString();
     $('tPace').textContent=mi>.05&&TRK.moving>30?fmtClock(TRK.moving/mi).replace(/^0:/,''):'—';}
   function fmtClock(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`:`${m}:${String(ss).padStart(2,'0')}`;}
-  async function trkStart(){if(TRK.on)return;if(!TRK.sim&&!navigator.geolocation)return toast('No GPS on this device');
+  async function trkStart(){if(TRK.on)return;if(!TRK.sim&&!NATIVE&&!navigator.geolocation)return toast('No GPS on this device');
     TRK.on=true;TRK.paused=false;TRK.pts=[];TRK.t0=Date.now();TRK.moving=0;TRK.dist=0;TRK.gain=0;TRK.alt=null;TRK.offN=0;
     $('tStart').style.display='none';$('tPause').style.display='';$('tFinish').style.display='';$('tPause').textContent='Pause';$('tSim').style.display='none';
     try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
     try{if('wakeLock' in navigator)TRK.lock=await navigator.wakeLock.request('screen');}catch(e){}
     TRK.tick=setInterval(()=>{if(!TRK.paused)updTrk();},1000);
-    if(!TRK.sim){TRK.watch=navigator.geolocation.watchPosition(p=>{if(TRK.paused)return;onFix(p.coords.latitude,p.coords.longitude,p.coords.altitude,p.coords.accuracy,p.timestamp||Date.now());},
+    if(NATIVE&&!TRK.sim){nat({cmd:'startLocation'});nat({cmd:'keepAwake',on:true});}
+    else if(!TRK.sim){TRK.watch=navigator.geolocation.watchPosition(p=>{if(TRK.paused)return;onFix(p.coords.latitude,p.coords.longitude,p.coords.altitude,p.coords.accuracy,p.timestamp||Date.now());},
       err=>{toast(err.code===1?'Location permission denied — allow it in your browser settings':'GPS error: '+err.message);},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});}
     toast(TRK.sim?'Simulating the measured route':'Recording — keep the app open');}
   function trkPause(){TRK.paused=!TRK.paused;$('tPause').textContent=TRK.paused?'Resume':'Pause';toast(TRK.paused?'Paused':'Resumed');}
   function trkFinish(){if(!TRK.on)return;TRK.on=false;clearInterval(TRK.tick);if(TRK.watch!=null){navigator.geolocation.clearWatch(TRK.watch);TRK.watch=null;}
     if(TRK.sim){clearInterval(TRK.sim);TRK.sim=null;}try{TRK.lock&&TRK.lock.release();}catch(e){}TRK.lock=null;
+    if(NATIVE){nat({cmd:'stopLocation'});nat({cmd:'keepAwake',on:false});}
     $('tStart').style.display='';$('tPause').style.display='none';$('tFinish').style.display='none';$('offroute').classList.remove('on');$('tSim').style.display=TRK.hike&&ROUTES[TRK.hike.id]?'':'none';
     const mins=(Date.now()-TRK.t0)/60000,mi=TRK.dist/1609.34,ft=TRK.gain*3.28084;
     if(TRK.pts.length<2||mi<.02){toast('Nothing to save yet');return;}
     const rec={id:TRK.hike?TRK.hike.id:null,name:TRK.hike?TRK.hike.name:'Untracked hike',date:Date.now(),mi:+mi.toFixed(2),ft:Math.round(ft),mins:Math.round(mins),
       pts:TRK.pts.filter((p,i)=>i%Math.max(1,Math.floor(TRK.pts.length/300))===0).map(p=>[+p.lng.toFixed(5),+p.lat.toFixed(5)]),sim:!!TRK.simWas};
     TRACKS.push(rec);persist.tracks();HIKED.push({id:rec.id,name:rec.name,date:rec.date,mi:rec.mi,ft:rec.ft,mins:rec.mins,manual:false});persist.hiked();
+    if(NATIVE)nat({cmd:'haptic',kind:'success'});
     TRK.simWas=false;syncCounts();renderHist();toast(`Saved · ${rec.mi} mi · +${rec.ft.toLocaleString()} ft · ${fmtMins(rec.mins)}`,3200);
     document.querySelectorAll(`[data-act="hiked"][data-id="${rec.id}"]`).forEach(b=>{b.classList.add('on');b.querySelector('span').textContent='Hiked ✓';});}
   function trkSim(){const o=TRK.hike,rec=o&&ROUTES[o.id];if(!rec)return toast('Pick a hike with a traced line first');if(TRK.on)return;
